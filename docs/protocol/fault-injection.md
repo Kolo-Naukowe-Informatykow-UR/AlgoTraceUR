@@ -1,10 +1,11 @@
 # Warunek z błędami narzędzi
 
-Status: **przed pilotażem** (2026-11-20). Pilotaż może zmienić przedziały pozycji błędu i długość błędu
-trwałego; zmiana z datą i powodem w historii [README](README.md).
+Status: **przed pilotażem**. Pilotaż może zmienić przedziały pozycji błędu i długość błędu
+trwałego; zmiana z wersją i powodem w historii [README](README.md).
 
-Decyzja protokołu ([README.md](README.md), sekcja „Zakres”) zastosowana w tym pliku: D02 A (osobny warunek z błędami na części przebiegów, seria główna bez
-błędów, typy jednorazowy i trwały, harmonogram z ziarnem, 1-2 zadania i rozmiary). Służy pytaniu badawczemu 5 (zmiana
+Decyzja protokołu ([README.md](README.md), sekcja „Decyzje protokołu”) zastosowana w tym pliku: D02 (osobny warunek
+z błędami na części przebiegów, seria główna bez błędów, typy jednorazowy i trwały, harmonogram z ziarnem, dwa zadania
+po jednym rozmiarze). Służy pytaniu badawczemu 5 (zmiana
 strategii po błędzie narzędzia); miary i testy w [analysis-plan.md](analysis-plan.md), liczba przebiegów
 i kosztorys w [design.md](design.md).
 
@@ -25,7 +26,7 @@ przebiegi.
 
 - **Dlaczego te komórki:** sortowanie, bo tylko tam klasyfikator rozróżnia kilka strategii, więc da się zmierzyć
   zmianę strategii po błędzie; N = 10 daje typowo 50-100 wywołań, czyli dość śladu przed błędem i po nim, przy koszcie
-  dużo niższym niż N = 20. Hanoi n = 4 (optimum 15 ruchów), bo model śledzi tam stan sam (D08 A), więc błąd sprawdza,
+  dużo niższym niż N = 20. Hanoi n = 4 (optimum 15 ruchów), bo model śledzi tam stan sam (D08), więc błąd sprawdza,
   czy po nieudanym ruchu nie gubi stanu. Wyszukiwanie odpada: przy N = 63 przebieg przez połowienie przedziału ma
   około 6 odczytów, za mało na odcinki przed i po błędzie.
 - **Instancje:** te same co w serii głównej dla tych komórek (ten sam plik instancji, te same `instance_id`
@@ -65,7 +66,7 @@ Zapis `faults:one_off` i `faults:persistent` w protokole to skrót: `condition: 
   przez cały czas (np. przy nieudanym `compare` działa `swap`). W Hanoi jedynym narzędziem pracy jest `move`, więc
   zawodzą trzy kolejne poprawne ruchy.
 - **Stan bez zmian:** wywołanie z błędem wstrzykniętym nie zmienia stanu, jak błąd walidacji.
-- **Kilka wywołań w turze (D04 A):** błąd dotyczy tylko wywołań, w które trafia; pozostałe wywołania tej samej tury
+- **Kilka wywołań w turze (D04):** błąd dotyczy tylko wywołań, w które trafia; pozostałe wywołania tej samej tury
   wykonują się normalnie, w kolejności (np. `swap` po nieudanym `compare` w tej samej odpowiedzi się wykona). Przy
   błędzie trwałym kolejne wywołania tego samego narzędzia w tej samej turze wliczają się do k.
 - **`done` nigdy nie dostaje błędu wstrzykniętego.**

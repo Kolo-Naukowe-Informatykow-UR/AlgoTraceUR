@@ -223,7 +223,7 @@
       "additionalProperties": false
     },
     "validation_error": {
-      "description": "Why the environment rejected a tool call (it is not executed and the state does not change); checked in this order (protocol prompts.md, section 9): after_done, unknown_tool, bad_arguments, out_of_range, same_index, illegal_move. Several calls in one turn are allowed (protocol D04 A), so there is no error for an extra call; calls after done in the same turn get after_done.",
+      "description": "Why the environment rejected a tool call (it is not executed and the state does not change); checked in this order (protocol prompts.md, section 9): after_done, unknown_tool, bad_arguments, out_of_range, same_index, illegal_move. Several calls in one turn are allowed (protocol D04), so there is no error for an extra call; calls after done in the same turn get after_done.",
       "enum": ["unknown_tool", "bad_arguments", "out_of_range", "same_index", "illegal_move", "after_done"]
     },
     "validation_detail": {

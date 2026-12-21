@@ -36,7 +36,7 @@
           "$ref": "common.v2.schema.json#/$defs/secret_free_object"
         },
         "parallel_tool_calls": {
-          "description": "Several tool calls in one turn are allowed and executed one after another (protocol D04 A); the only value of v2.",
+          "description": "Several tool calls in one turn are allowed and executed one after another (protocol D04); the only value of v2.",
           "type": "boolean",
           "const": true
         },

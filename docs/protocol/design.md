@@ -1,26 +1,26 @@
 # Układ badania: warunki, instancje, powtórzenia, pilotaż
 
-Status: **przed pilotażem** (2026-11-20). Punkty odroczone do pilotażu są tylko w sekcji 6, każdy z regułą
-rozstrzygnięcia; zmiany po pilotażu z datą i powodem w historii [README](README.md).
+Status: **przed pilotażem**. Punkty odroczone do pilotażu są tylko w sekcji 6, każdy z regułą
+rozstrzygnięcia; zmiany po pilotażu z wersją i powodem w historii [README](README.md).
 
-Decyzje protokołu ([README.md](README.md), sekcja „Zakres”) zastosowane w tym pliku: D01 (grupa bez prośby o zapowiedź), D02 (warunek z błędami), D03
-(temperatura tylko w pilotażu), D05 (rozmiary), D08 (Hanoi ze stanem tylko w pilotażu). Ustawienia i limity:
-[run-settings.md](run-settings.md); teksty i warianty: [prompts.md](prompts.md); błędy:
+Decyzje protokołu ([README.md](README.md), sekcja „Decyzje protokołu”) zastosowane w tym pliku: D01 (grupa bez prośby o
+zapowiedź), D02 (warunek z błędami), D03 (temperatura tylko w pilotażu), D05 (rozmiary), D08 (Hanoi ze stanem tylko w
+pilotażu). Ustawienia i limity: [run-settings.md](run-settings.md); teksty i warianty: [prompts.md](prompts.md); błędy:
 [fault-injection.md](fault-injection.md).
 
 ## 1. Seria główna
 
 - **Modele:** zestaw A, 7 modeli ([run-settings.md](run-settings.md), sekcja 2), 4 dostawców chmurowych i jeden
   lokalny.
-- **Zadania i rozmiary (D05 A):** sortowanie N = 5, 10, 20; Hanoi n = 3, 4, 5; wyszukiwanie N = 15, 63, 255.
-- **Powtórzenia:** 10 na konfigurację (model, zadanie, rozmiar), minimum z karty projektu.
+- **Zadania i rozmiary (D05):** sortowanie N = 5, 10, 20; Hanoi n = 3, 4, 5; wyszukiwanie N = 15, 63, 255.
+- **Powtórzenia:** 10 na konfigurację (model, zadanie, rozmiar), minimum z założeń projektu.
 - **Liczba przebiegów:** 7 x 3 x 3 x 10 = **630** (KPI: co najmniej 500), 90 na model, 21 par modeli. Plan statystyczny
   liczył 6 modeli (540 przebiegów, 15 par); przy 7 modelach i 21 porównaniach z poprawką Bonferroniego najmniejszy
   efekt wykrywalny z mocą 0,8 przy 90 przebiegach na model to h około 0,58 (przy 15 parach 0,56, przy jednym porównaniu
   0,42), w przybliżeniu niezależności, więc to górna granica mocy.
 - **Warunek i warianty:** `condition: main`, `prompt_variant: main`, bez błędów wstrzykniętych.
 
-## 2. Warunek z błędami (D02 A)
+## 2. Warunek z błędami (D02)
 
 `faults:one_off` i `faults:persistent` na sortowaniu N = 10 i Hanoi n = 4, 10 powtórzeń, wszystkie 7 modeli,
 te same instancje co seria główna w tych komórkach: 7 x 2 x 2 x 10 = **280** przebiegów. Szczegóły:
@@ -74,13 +74,13 @@ te same instancje co seria główna w tych komórkach: 7 x 2 x 2 x 10 = **280** 
 
 ## 5. Liczba przebiegów i górny kosztorys
 
-**Wzór:** koszt przebiegu z cache przy `n` turach to w przybliżeniu `a * n + b * n^2` (wejście rośnie z kwadratem
-liczby tur, bo każde zapytanie niesie całą rozmowę). `a` i `b` każdego modelu dopasowano do dwóch kosztów z notatki
-o koszcie przebiegu (80 i 200 kroków z cache, ceny płatne z 2026-11-19, prompt 500 tokenów, 80 tokenów na krok, 540
-tokenów wyjścia na krok z rozumowaniem). **Górny koszt przebiegu** to ten wzór przy `n` równym limitowi kroków
-(jedno wywołanie na turę, czyli najgorszy przypadek przy D04 A); ten sam wzór daje `górny_koszt_przebiegu` strażnika
-budżetu ([run-settings.md](run-settings.md), sekcja 7). Po pilotażu `a` i `b` liczy się na nowo z pomiarów (tokeny
-promptu, na krok, rozumowania, trafienia cache) i tabela się zmienia (historia w [README](README.md)).
+**Wzór:** koszt przebiegu z cache przy `n` turach to w przybliżeniu `a * n + b * n^2` (wejście rośnie z kwadratem liczby
+tur, bo każde zapytanie niesie całą rozmowę). `a` i `b` każdego modelu dopasowano do dwóch kosztów przebiegu policzonych
+z cenników płatnych przyjętych w protokole (80 i 200 kroków z cache, prompt 500 tokenów, 80 tokenów na krok, 540 tokenów
+wyjścia na krok z rozumowaniem). **Górny koszt przebiegu** to ten wzór przy `n` równym limitowi kroków (jedno wywołanie
+na turę, czyli najgorszy przypadek przy D04); ten sam wzór daje `górny_koszt_przebiegu` strażnika budżetu
+([run-settings.md](run-settings.md), sekcja 7). Po pilotażu `a` i `b` liczy się na nowo z pomiarów (tokeny promptu, na
+krok, rozumowania, trafienia cache) i tabela się zmienia (historia w [README](README.md)).
 
 Górny koszt jednego przebiegu (USD, koszt umowny, także dla planów darmowych):
 
@@ -107,7 +107,7 @@ Kosztorys warunków (górny: każdy przebieg do limitu kroków; typowy: sortowan
 
 - Najdroższe komórki to sortowanie N = 20 i wyszukiwanie N = 255 u `claude-sonnet-5-5` i `gemini-4-hydrogen`: razem
   około 60% górnego kosztu serii głównej (134 z 227 USD).
-- `budżet_serii` w konfiguracji ustala właściciel z tej tabeli ([run-settings.md](run-settings.md), sekcja 7);
+- `budżet_serii` w konfiguracji ustala lider projektu z tej tabeli ([run-settings.md](run-settings.md), sekcja 7);
   rekomendacja: górny koszt pełnego badania plus 20% zapasu na powtórzenia po `api_error`, czyli około 340-390 USD.
 
 > [!question] Do weryfikacji
@@ -145,10 +145,10 @@ etykiet jest poniżej 70%. To reguły decyzyjne pilotażu, nie testy: przy 10 pa
 
 | Punkt odroczony | Reguła rozstrzygnięcia |
 |---|---|
-| prośba o zapowiedź (P1, D01) | D01 A zostaje (bez prośby pytanie 3 nie ma danych). Gdy `no_announcement` jest istotny, pełne badanie dodaje `no_announcement` na sortowaniu N = 10 dla 7 modeli (70 przebiegów), a efekt prośby trafia do wyników i zagrożeń trafności; gdy nie, tylko opis w metodach. |
+| prośba o zapowiedź (P1, D01) | D01 zostaje (bez prośby pytanie 3 nie ma danych). Gdy `no_announcement` jest istotny, pełne badanie dodaje `no_announcement` na sortowaniu N = 10 dla 7 modeli (70 przebiegów), a efekt prośby trafia do wyników i zagrożeń trafności; gdy nie, tylko opis w metodach. |
 | parafrazy (P2) | Gdy któraś parafraza jest istotna, pełne badanie dodaje tę z największą różnicą na sortowaniu N = 10 dla 7 modeli (70 przebiegów) i raportuje zakres wyników; gdy nie, tylko `main` i opis w metodach. |
-| temperatura (P3, D03) | D03 A zostaje (temperatury nie da się ustawić jednakowo u dostawców). Wynik P3 idzie do zagrożeń trafności. |
-| stan w Hanoi (P4, D08) | D08 A zostaje, chyba że w `main` skuteczność Hanoi n = 4 jest poniżej 10% u obu modeli, a w `hanoi_state` co najmniej 30 punktów wyższa (efekt podłogi: zadanie nie różnicuje modeli). Wtedy zmiana D08 to nowa decyzja właściciela, nie zmiana automatyczna. |
+| temperatura (P3, D03) | D03 zostaje (temperatury nie da się ustawić jednakowo u dostawców). Wynik P3 idzie do zagrożeń trafności. |
+| stan w Hanoi (P4, D08) | D08 zostaje, chyba że w `main` skuteczność Hanoi n = 4 jest poniżej 10% u obu modeli, a w `hanoi_state` co najmniej 30 punktów wyższa (efekt podłogi: zadanie nie różnicuje modeli). Wtedy zmiana D08 to nowa decyzja lidera projektu, nie zmiana automatyczna. |
 | format `compare` (P5) | Słowa zostają, chyba że `compare_symbols` daje u obu modeli co najmniej 20 punktów wyższą skuteczność; wtedy symbole stają się wariantem `main` (nowa wersja tekstów `p2`). |
 | rozmiary (D05) | Zostają, jeśli walidacja analizatora osiąga KPI na sortowaniu N = 20; gdy nie osiąga przy N = 5, rozpoznanie przy N = 5 jest w analizie eksploracyjne, a rozmiar zostaje dla pytania 1. Gdy górny koszt pełnego badania po pomiarach z P0 przekracza budżet, sortowanie N = 20 zmienia się na N = 16 (limit z tego samego wzoru). |
 | limity kroków | Gdy w P0-P2 ponad 5% przebiegów jednej komórki kończy się `step_limit`, a ślad jeszcze postępuje (w ostatnich 20 wywołaniach nie powtarza się ta sama para argumentów), współczynnik tej rodziny rośnie o 0,5 (sortowanie 2,0, Hanoi 3,5, wyszukiwanie `N + 32`). |

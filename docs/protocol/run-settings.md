@@ -1,24 +1,25 @@
 # Ustawienia modeli, limity i warunki zatrzymania
 
-Status: **przed pilotażem** (2026-11-20). Pilotaż może zmienić limity i `max_tokens`; zmiana z datą
+Status: **przed pilotażem**. Pilotaż może zmienić limity i `max_tokens`; zmiana z wersją
 i powodem w historii [README](README.md).
 
-Decyzje protokołu ([README.md](README.md), sekcja „Zakres”) zastosowane w tym pliku: D03 (ustawienia, temperatura), D04 (wywołania równoległe), D05
-(rozmiary). Teksty dla modeli: [prompts.md](prompts.md); układ badania i kosztorys: [design.md](design.md).
+Decyzje protokołu ([README.md](README.md), sekcja „Decyzje protokołu”) zastosowane w tym pliku: D03 (ustawienia,
+temperatura), D04 (wywołania równoległe), D05 (rozmiary). Teksty dla modeli: [prompts.md](prompts.md); układ badania i
+kosztorys: [design.md](design.md).
 
 ## 1. Zasady
 
-- **Jeden stały tryb na model (D03 A):** w serii głównej i w warunku z błędami każdy model ma jeden poziom
+- **Jeden stały tryb na model (D03):** w serii głównej i w warunku z błędami każdy model ma jeden poziom
   rozumowania: wyłączone tam, gdzie się da, najniższy dostępny tam, gdzie rozumowania nie da się wyłączyć (reguła
   wyboru zestawu A, [overview.md](../project/overview.md)). Poziom rozumowania zmienia liczbę i długość wywołań, więc nie zmienia się w trakcie
   badania.
-- **Parametry próbkowania niewysyłane (D03 A):** `temperature`, `top_p`, `top_k` i `seed` nie są wysyłane do żadnego
+- **Parametry próbkowania niewysyłane (D03):** `temperature`, `top_p`, `top_k` i `seed` nie są wysyłane do żadnego
   dostawcy chmurowego (Anthropic odrzuca je błędem 400, Gemini je ignoruje, OpenAI z rozumowaniem je odrzuca), więc
   obowiązują wartości domyślne dostawcy. Wyjątek: Ollama dostaje `seed` (sekcja 2), bo tam ziarno daje powtarzalny
   tekst, a nie zmienia rozkładu. Temperatura jako zmienna jest tylko w grupie pilotażowej ([design.md](design.md)).
 - **`tool_choice: auto` (D01, D03):** wymuszone narzędzie pomija tekst przed wywołaniem (brak zapowiedzi) i u części
   modeli z rozumowaniem jest odrzucane.
-- **Wywołania równoległe dozwolone (D04 A):** żaden adapter nie wyłącza wywołań równoległych
+- **Wywołania równoległe dozwolone (D04):** żaden adapter nie wyłącza wywołań równoległych
   (`disable_parallel_tool_use` Anthropic i `parallel_tool_calls: false` OpenAI nie są wysyłane; OpenAI i Groq dostają
   jawnie `parallel_tool_calls: true`), bo Gemini i Ollama nie mają przełącznika i wyłączenie dałoby różne warunki
   u dostawców. Wykonanie po kolei według [prompts.md](prompts.md), sekcja 2.
@@ -56,7 +57,7 @@ Decyzje protokołu ([README.md](README.md), sekcja „Zakres”) zastosowane w t
 ## 3. Limity kroków
 
 Krok to każde wywołanie narzędzia, wykonane albo odrzucone przez walidację, łącznie z `done`. Limit liczy wywołania,
-nie tury (przy D04 A jedna tura może mieć kilka wywołań). Wzory (D05 A, rozmiary z [design.md](design.md)):
+nie tury (przy D04 jedna tura może mieć kilka wywołań). Wzory (D05, rozmiary z [design.md](design.md)):
 
 - **Sortowanie:** `ceil(1,5 * N(N-1))`. `N(N-1)` to liczba wywołań sortowania bąbelkowego w najgorszym przypadku
   (`N(N-1)/2` porównań i tyle samo zamian), najwolniejszego algorytmu wzorcowego; limit z granicy informacyjnej
@@ -144,14 +145,14 @@ najwyżej 2 razy (3 próby łącznie). Wszystkie próby zostają w danych; anali
   z rozumowaniem) i z cennika płatnego planu w konfiguracji (z datą i źródłem), także dla Gemini i Groq na planie
   darmowym, żeby strażnik działał jednakowo; model lokalny ma koszt 0.
 - **Przed startem przebiegu:** `wydane_seria + górny_koszt_przebiegu > budżet_serii` → przebieg nie startuje, seria
-  stoi do decyzji właściciela. `górny_koszt_przebiegu` to koszt przebiegu, który dochodzi do limitu kroków (wzór
+  stoi do decyzji lidera projektu. `górny_koszt_przebiegu` to koszt przebiegu, który dochodzi do limitu kroków (wzór
   i tabela w [design.md](design.md)).
 - **Po każdej odpowiedzi:** `wydane_seria >= budżet_serii` albo `koszt_przebiegu >= 1,5 * górny_koszt_przebiegu` →
   koniec przebiegu z `cost_limit`, zapis tego, co jest. Drugi warunek łapie przebieg, który zużywa dużo więcej tokenów
   na krok, niż zakłada wzór (np. bardzo długie rozumowanie).
 - **Współbieżność:** przy kilku przebiegach w locie limit miękki = `budżet_serii - liczba_w_locie *
   górny_koszt_przebiegu`.
-- `budżet_serii` ustala właściciel przed pilotażem i przed pełnym badaniem na podstawie
+- `budżet_serii` ustala lider projektu przed pilotażem i przed pełnym badaniem na podstawie
   kosztorysu z [design.md](design.md); wartość trafia do konfiguracji serii.
 
 ## 8. Warunki zatrzymania i `end_reason`

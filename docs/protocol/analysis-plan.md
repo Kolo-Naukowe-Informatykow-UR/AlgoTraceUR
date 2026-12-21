@@ -1,12 +1,12 @@
 # Plan analizy wyników
 
-Status: **przed pilotażem** (2026-11-20). Po pilotażu plan uzupełnia się o symulację mocy (sekcja 9)
+Status: **przed pilotażem**. Po pilotażu plan uzupełnia się o symulację mocy (sekcja 9)
 i zamraża w preregistracji na OSF; analizę wykonuje program `src/analysis/`. Zmiana po zamrożeniu jest
 odstępstwem i trafia do raportu.
 
-Decyzje protokołu ([README.md](README.md), sekcja „Zakres”) zastosowane w tym pliku: D01 (deklaracja, pytanie 3), D02 (błędy, pytanie 5), D07 (KPI
-analizatora). Reguły etykiet: [classification-rules.md](classification-rules.md); układ i liczby przebiegów:
-[design.md](design.md); powody końca: [run-settings.md](run-settings.md), sekcja 8.
+Decyzje protokołu ([README.md](README.md), sekcja „Decyzje protokołu”) zastosowane w tym pliku: D01 (deklaracja, pytanie
+3), D02 (błędy, pytanie 5), D07 (KPI analizatora). Reguły etykiet: [classification-rules.md](classification-rules.md);
+układ i liczby przebiegów: [design.md](design.md); powody końca: [run-settings.md](run-settings.md), sekcja 8.
 
 ## 1. Definicje wspólne
 
@@ -77,13 +77,13 @@ uzasadnionej wartości, z którą trzeba by je porównać.
   modeli wewnątrz każdej instancji (zachowuje parowanie po instancji). H5: tabela N x etykieta, permutacja wartości N
   wewnątrz modelu (instancje różnych N są różne, więc parowania nie ma).
 - **Hanoi i wyszukiwanie:** rozkład etykiet na model x rozmiar z przedziałami Wilsona; testy tylko eksploracyjnie (BH).
-- **KPI 2 (D07 A):** odsetek udanych przebiegów sortowania z etykietą `known` albo `hybrid`, z przedziałem Wilsona,
+- **KPI 2 (D07):** odsetek udanych przebiegów sortowania z etykietą `known` albo `hybrid`, z przedziałem Wilsona,
   ogółem, na model i na N; spełniony przy co najmniej 0,90 ([classification-rules.md](classification-rules.md),
   sekcja 11).
 - **Kodowanie ręczne:** etykiety ręczne przebiegów `new` i `ambiguous` są analizą eksploracyjną; zgodność koderów
   i zgodność analizatora z próbką 10%: surowa, kappa Cohena z przedziałem, macierz pomyłek.
 
-## 5. Pytanie 3: deklaracja a wykonanie (D01 A)
+## 5. Pytanie 3: deklaracja a wykonanie (D01)
 
 - **Deklaracja:** surowy tekst z zapisu ([prompts.md](prompts.md), sekcja 6). Kodują ją dwie osoby niezależnie, bez
   śladu wykonania i bez nazwy modelu, na zbiór etykiet z [classification-rules.md](classification-rules.md) plus

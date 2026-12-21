@@ -3,7 +3,7 @@
 Protokół eksperymentu, ustalony **przed** zbieraniem danych pełnego badania i zmieniany tylko z zapisem zmiany
 w sekcji „Historia zmian”.
 
-Status: **przed pilotażem** (wersja z 2026-11-20). Pilotaż może zmienić tylko punkty
+Status: **przed pilotażem**. Pilotaż może zmienić tylko punkty
 wymienione w [design.md](design.md), sekcja 6, według zapisanych tam reguł. Przed preregistracją na OSF i pierwszym
 przebiegiem pełnego badania protokół się zamraża; zmiana po zamrożeniu jest odstępstwem i trafia do
 raportu.
@@ -43,12 +43,22 @@ raportu.
 | reguła hybrydy | [classification-rules.md](classification-rules.md), sekcja 5 |
 | KPI analizatora | [classification-rules.md](classification-rules.md), sekcja 11 |
 
-Decyzje protokołu (wszystkie przyjęte 2026-11-20 w wariancie A, do potwierdzenia przez właściciela projektu): D01 zapowiedź
-algorytmu ([prompts.md](prompts.md)), D02 błędy narzędzi ([fault-injection.md](fault-injection.md)), D03 ustawienia
-([run-settings.md](run-settings.md)), D04 wywołania równoległe ([run-settings.md](run-settings.md),
-[prompts.md](prompts.md)), D05 rozmiary ([design.md](design.md)), D06 próg i hybryda
-([classification-rules.md](classification-rules.md)), D07 KPI ([classification-rules.md](classification-rules.md)),
-D08 wynik `move` ([prompts.md](prompts.md)), D09 język tekstów ([prompts.md](prompts.md)).
+## Decyzje protokołu
+
+Pliki protokołu, specyfikacje i opisy w `schemas/` odwołują się do tych decyzji przez identyfikator. Uzasadnienie jest
+w pliku z ostatniej kolumny.
+
+| Id | Nazwa | Ustalenie | Miejsce |
+|---|---|---|---|
+| D01 | zapowiedź algorytmu | opis zadania kończy się prośbą o jedno zdanie o podejściu przed pierwszym wywołaniem narzędzia; jej wpływ sprawdza grupa pilotażu bez prośby | [prompts.md](prompts.md), sekcja 6 |
+| D02 | błędy narzędzi | osobny warunek `faults` z błędem jednorazowym i trwałym na sortowaniu N = 10 i Hanoi n = 4; seria główna bez błędów wstrzykniętych | [fault-injection.md](fault-injection.md); [design.md](design.md), sekcja 2 |
+| D03 | ustawienia modeli | jeden stały poziom rozumowania na model; parametry próbkowania nie są wysyłane do dostawców chmurowych | [run-settings.md](run-settings.md), sekcje 1-2 |
+| D04 | wywołania równoległe | kilka wywołań w jednej turze jest dozwolonych; środowisko wykonuje je po kolei, w kolejności z odpowiedzi | [run-settings.md](run-settings.md), sekcja 1; [prompts.md](prompts.md), sekcja 2 |
+| D05 | rozmiary | sortowanie N = 5, 10, 20; Hanoi n = 3, 4, 5; wyszukiwanie N = 15, 63, 255 | [design.md](design.md), sekcja 1 |
+| D06 | próg odległości i hybryda | progi kalibrowane na przebiegach syntetycznych i zamrożone przed pełnym badaniem; hybryda z segmentacji programowaniem dynamicznym | [classification-rules.md](classification-rules.md), sekcje 5, 6 i 12 |
+| D07 | KPI analizatora | trafność co najmniej 95% na części testowej danych syntetycznych; etykieta `known` albo `hybrid` dla co najmniej 90% udanych przebiegów sortowania | [classification-rules.md](classification-rules.md), sekcja 11 |
+| D08 | wynik `move` | `move` zwraca `ok` bez stanu palików; model śledzi stan sam | [prompts.md](prompts.md), sekcje 4 i 9 |
+| D09 | język tekstów | wszystkie teksty wysyłane do modeli są po angielsku, jednakowe dla dostawców | [prompts.md](prompts.md), sekcja 1 |
 
 ## Czego protokół wymaga od kontraktu danych
 
@@ -75,15 +85,15 @@ Pola ponad wzór zdarzeń `run_start`, `model_turn`, `tool_call`, `run_end`:
 
 ### Zgodność ze schematami w `schemas/`
 
-Stan z 2026-11-20: kontrakt danych w wersji v2 (`schemas/*.v2.schema.json`, zmiana opisana
-w `schemas/README.md`; decyzje kontraktu v2 przyjęte w wariancie A), `python -I schemas/check_examples.py` przechodzi.
-Nazwy `step_limit`, `interrupted`, `faults` i `one_off` protokół przejął z kontraktu wcześniej. Otwartych rozbieżności
-między protokołem a kontraktem nie ma (wcześniejsza lista rozbieżności jest zamknięta). Rozbieżności znalezione później przy pisaniu specyfikacji: [open-questions.md](../project/open-questions.md).
+Protokół odpowiada kontraktowi danych w wersji v2 (`schemas/*.v2.schema.json`; różnice wobec v1 opisuje
+[schemas/README.md](../../schemas/README.md)), a przykłady kontraktu sprawdza `python -I schemas/check_examples.py`.
+Nazwy `step_limit`, `interrupted`, `faults` i `one_off` pochodzą z kontraktu. Otwarte rozbieżności znalezione przy
+pisaniu specyfikacji zbiera [open-questions.md](../project/open-questions.md).
 
 **Uzgodnione w kontrakcie:**
 
 - `end_reason` ma 10 wartości protokołu, z `time_limit`.
-- `validation_error` nie ma `extra_call` (D04 A); `parallel_tool_calls` w ustawieniach modelu, w `run_start` i
+- `validation_error` nie ma `extra_call` (D04); `parallel_tool_calls` w ustawieniach modelu, w `run_start` i
   w wierszu wyników przyjmuje tylko `true`.
 - `condition` (`main`, `faults`), `series` (`pilot`, `full`) i `prompt.prompt_variant` są osobnymi polami
   konfiguracji, `run_start` i wiersza wyników. Schemat konfiguracji pilnuje reguł protokołu: w serii `full` i w
@@ -136,8 +146,10 @@ między protokołem a kontraktem nie ma (wcześniejsza lista rozbieżności jest
 
 ## Historia zmian
 
-| Data | Zmiana | Powód |
+Zmiany w kolejności wprowadzenia; każda następna dostaje wiersz z wersją, zmianą i powodem.
+
+| Wersja | Zmiana | Powód |
 |---|---|---|
-| 2026-11-20 | Wersja „przed pilotażem”: sześć plików protokołu, teksty `p1` (decyzje D01-D09 przyjęte w wariancie A). Sprawdzenie słów zakazanych w blokach `text` i `json` [prompts.md](prompts.md): 0 trafień. | Protokół przed pilotażem i preregistracją. |
-| 2026-11-20 | Kontrakt danych w `schemas/` dopasowany do protokołu (sekcja „Zgodność ze schematami”); w protokole: konfiguracja na serię i warunek z własnym `series_id` ([run-settings.md](run-settings.md), sekcja 9), `fault_fired` wyprowadzane z liczników. | Domknięcie wersji „przed pilotażem”. |
-| 2026-11-20 | Kontrakt danych v2 (`schemas/*.v2.schema.json`): pola z listy rozbieżności protokołu i kontraktu w kontrakcie, sekcja „Zgodność ze schematami” bez otwartych rozbieżności; w protokole: w warunku `faults` konfiguracja na typ błędu ([run-settings.md](run-settings.md), sekcja 9), ziarna bazowe w pliku instancji, `repetitions: 1`. | Kontrakt danych v2 (jego decyzje przyjęte w wariancie A). |
+| przed pilotażem, teksty `p1` | Pierwsza pełna wersja: sześć plików protokołu, teksty `p1`, decyzje D01-D09. Sprawdzenie słów zakazanych w blokach `text` i `json` [prompts.md](prompts.md): 0 trafień. | Protokół przed pilotażem i preregistracją. |
+| przed pilotażem, kontrakt v1 | Kontrakt danych w `schemas/` dopasowany do protokołu (sekcja „Zgodność ze schematami”); w protokole: konfiguracja na serię i warunek z własnym `series_id` ([run-settings.md](run-settings.md), sekcja 9), `fault_fired` wyprowadzane z liczników. | Domknięcie wersji „przed pilotażem”. |
+| przed pilotażem, kontrakt v2 | Kontrakt danych v2 (`schemas/*.v2.schema.json`): pola z listy rozbieżności protokołu i kontraktu w kontrakcie, sekcja „Zgodność ze schematami” bez otwartych rozbieżności; w protokole: w warunku `faults` konfiguracja na typ błędu ([run-settings.md](run-settings.md), sekcja 9), ziarna bazowe w pliku instancji, `repetitions: 1`. | Protokół wymagał pól, których kontrakt v1 nie miał. |

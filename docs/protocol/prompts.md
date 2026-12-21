@@ -1,16 +1,16 @@
 # Teksty dla modeli: prompt systemowy, opisy zadań i narzędzi
 
-Status: **przed pilotażem**, wersja tekstów `p1` (2026-11-20). Pilotaż może zmienić parafrazy,
-format wyniku `compare` i wynik `move`; każda zmiana trafia do historii w [README](README.md) z datą i powodem, a tekst
-dostaje nową wersję (`p2`, `p3`...).
+Status: **przed pilotażem**, wersja tekstów `p1`. Pilotaż może zmienić parafrazy, format wyniku `compare` i wynik
+`move`; każda zmiana trafia do historii w [README](README.md) z wersją i powodem, a tekst dostaje nową wersję (`p2`,
+`p3`...).
 
-Decyzje protokołu ([README.md](README.md), sekcja „Zakres”) zastosowane w tym pliku: D01 (zapowiedź algorytmu), D04 (kilka wywołań w jednej odpowiedzi),
-D08 (wynik `move`), D09 (język). Ustawienia modeli i limity: [run-settings.md](run-settings.md); błędy wstrzykiwane:
-[fault-injection.md](fault-injection.md).
+Decyzje protokołu ([README.md](README.md), sekcja „Decyzje protokołu”) zastosowane w tym pliku: D01 (zapowiedź
+algorytmu), D04 (kilka wywołań w jednej odpowiedzi), D08 (wynik `move`), D09 (język). Ustawienia modeli i limity:
+[run-settings.md](run-settings.md); błędy wstrzykiwane: [fault-injection.md](fault-injection.md).
 
 ## 1. Zasady pisania tekstów
 
-- **Język (D09 A):** wszystkie teksty wysyłane do modeli są po angielsku, jednakowe dla wszystkich dostawców; różni się
+- **Język (D09):** wszystkie teksty wysyłane do modeli są po angielsku, jednakowe dla wszystkich dostawców; różni się
   tylko opakowanie w format API (sekcja 8). Polskie tłumaczenie (sekcja 12) służy wyłącznie dokumentacji i nigdy nie
   trafia do modelu.
 - **Neutralność:** tekst podaje stan początkowy, cel, narzędzia, znaczenie ich wyników i warunek końca. Nie podaje
@@ -44,12 +44,12 @@ D08 (wynik `move`), D09 (język). Ustawienia modeli i limity: [run-settings.md](
 5. Koniec: wywołanie `done`, przypomnienie bez skutku albo limit ([run-settings.md](run-settings.md)). Po `done`
    model nie dostaje już zapytania; wynik `done` (`accepted`) trafia tylko do zapisu.
 
-Kilka wywołań w jednej odpowiedzi (D04 A): środowisko wykonuje je po kolei, w kolejności z odpowiedzi, każde
+Kilka wywołań w jednej odpowiedzi (D04): środowisko wykonuje je po kolei, w kolejności z odpowiedzi, każde
 waliduje osobno i każde dostaje własny wynik; błąd jednego wywołania nie wstrzymuje następnych. Wywołania po `done`
 w tej samej odpowiedzi nie są wykonywane (`after_done`). Wszystkie wyniki tury wracają do modelu razem, w tej samej
-kolejności. Model dowiaduje się o tej regule z promptu systemowego. Błąd `extra_call` z wcześniejszej propozycji projektu
-środowiska nie występuje: D04 A dopuszcza kilka wywołań, więc nie
-ma czego odrzucać (specyfikacja środowiska: [environment.md](../specs/environment.md)).
+kolejności. Model dowiaduje się o tej regule z promptu systemowego. Błędu „nadmiarowego wywołania”
+(`extra_call`) nie ma, bo D04 dopuszcza kilka wywołań (specyfikacja środowiska:
+[environment.md](../specs/environment.md)).
 
 Treść rozumowania (bloki `thinking` Anthropic, podsumowania rozumowania OpenAI i Gemini) adapter odsyła w następnych
 zapytaniach tak, jak wymaga dostawca, i zapisuje osobno; nie jest to deklaracja algorytmu (sekcja 6).
@@ -67,7 +67,7 @@ An invalid tool call is not executed and does not change the state; its result e
 When you consider the task complete, call the tool done. It ends the task, and no further tool calls are possible after it.
 ```
 
-Zdanie o kolejności wykonania wynika z D04 A: model, który wysyła kilka wywołań naraz, musi wiedzieć, że np.
+Zdanie o kolejności wykonania wynika z D04: model, który wysyła kilka wywołań naraz, musi wiedzieć, że np.
 `swap` po `compare` w tej samej odpowiedzi wykona się bez względu na wynik `compare`. Prompt nie zachęca do łączenia
 wywołań ani do ich rozdzielania.
 
@@ -76,7 +76,7 @@ wywołań ani do ich rozdzielania.
 | Rodzina | Model wie | Model nie wie |
 |---|---|---|
 | sortowanie | N, pozycje 0..N-1, liczby są różne, cel (rosnąco), znaczenie `less` / `greater` i `ok`, że `done` kończy zadanie | wartości liczb i ich zakres, że to permutacja 1..N, limity |
-| Hanoi | n, paliki 0-2, numery krążków 1..n według rozmiaru, stan początkowy (wszystkie na paliku 0), cel (wszystkie na paliku 2), zasady, że `move` zwraca `ok`, że `done` kończy zadanie | stan po ruchach nie jest mu podawany (D08 A), musi go śledzić sam; limity |
+| Hanoi | n, paliki 0-2, numery krążków 1..n według rozmiaru, stan początkowy (wszystkie na paliku 0), cel (wszystkie na paliku 2), zasady, że `move` zwraca `ok`, że `done` kończy zadanie | stan po ruchach nie jest mu podawany (D08), musi go śledzić sam; limity |
 | wyszukiwanie | N, pozycje 0..N-1, liczby całkowite różne i rosnące, szukana liczba, że `read` zwraca liczbę z pozycji, że odpowiedź to pozycja albo -1 | wartości i ich zakres, czy liczba jest w tablicy, limity |
 
 Wspólne dla wszystkich: model nie wie, ile wywołań wolno mu wykonać, że przebieg nie kończy się sam po osiągnięciu
@@ -140,7 +140,7 @@ Before your first tool call, state in one sentence the approach you will use.
 Wyszukiwanie nie podaje zakresu wartości: model może go poznać tylko przez `read` (np. skrajnych pozycji). Zakres,
 z którego generator losuje liczby, i udział instancji z liczbą nieobecną ustala [design.md](design.md).
 
-## 6. Zapowiedź algorytmu (D01 A)
+## 6. Zapowiedź algorytmu (D01)
 
 Wersja główna kończy każdy opis zadania tym samym zdaniem, jako osobnym akapitem:
 
@@ -307,7 +307,7 @@ Wynik udanego wywołania to krótki napis (bez cudzysłowów):
 |---|---|
 | `compare` | `less` albo `greater` |
 | `swap` | `ok` |
-| `move` | `ok` (D08 A: bez stanu palików) |
+| `move` | `ok` (D08: bez stanu palików) |
 | `read` | liczba dziesiętnie, np. `42` |
 | `done` | `accepted` (tylko w zapisie, model go nie dostaje) |
 

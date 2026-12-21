@@ -1,11 +1,12 @@
 # Reguły klasyfikacji strategii
 
-Status: **przed pilotażem** (2026-11-20). Reguły są stałe; wartości progów kalibruje się na przebiegach
-syntetycznych przed pełnym badaniem i zamraża w sekcji 12 (D06 A). Zmiana reguły po zamrożeniu jest odstępstwem od
+Status: **przed pilotażem**. Reguły są stałe; wartości progów kalibruje się na przebiegach
+syntetycznych przed pełnym badaniem i zamraża w sekcji 12 (D06). Zmiana reguły po zamrożeniu jest odstępstwem od
 preregistracji i trafia do historii w [README](README.md) i do raportu.
 
-Decyzje protokołu ([README.md](README.md), sekcja „Zakres”) zastosowane w tym pliku: D06 A (progi kalibrowane na syntetycznych, zamrożone; reguła hybrydy),
-D07 A (definicje KPI analizatora), D04 A (tury z kilkoma wywołaniami). Implementacja: `src/analyzer/` (najpierw sortowanie,
+Decyzje protokołu ([README.md](README.md), sekcja „Decyzje protokołu”) zastosowane w tym pliku: D06 (progi kalibrowane
+na przebiegach syntetycznych i zamrożone; reguła hybrydy), D07 (definicje KPI analizatora), D04 (tury z kilkoma
+wywołaniami). Implementacja: `src/analyzer/` (najpierw sortowanie,
 potem Hanoi i wyszukiwanie), walidacja analizatora, algorytmy wzorcowe w `src/references/`.
 
 ## 1. Etykiety
@@ -71,7 +72,7 @@ Dla progu `tau_N` (osobny dla każdego rozmiaru N, sekcja 6) i marginesu `delta 
 szum zakłóceń (jedno-dwa porównania zbędne w śladzie długości 100). Odsetek etykiet `ambiguous` raportuje się
 w walidacji i w wynikach.
 
-## 5. Reguła hybrydy (D06 A)
+## 5. Reguła hybrydy (D06)
 
 Dla śladu `t` długości `L`, którego żaden pojedynczy wzorzec nie spełnia progu:
 
@@ -90,7 +91,7 @@ Dla śladu `t` długości `L`, którego żaden pojedynczy wzorzec nie spełnia p
   przypadków).
 - Gdy któryś warunek nie jest spełniony: `new` (z podtypem z sekcji 4).
 
-## 6. Kalibracja progów (D06 A)
+## 6. Kalibracja progów (D06)
 
 **Dane:** przebiegi syntetyczne z generatora w `src/references/` na instancjach z własnym ziarnem bazowym (nigdy instancje
 pilotażu ani pełnego badania): każdy algorytm i wariant, N = 5, 10, 20, ślady czyste i z zakłóceniami (wstawione
@@ -158,7 +159,7 @@ się po obejrzeniu przebiegów modeli; ślady pilotażu służą tylko do sprawd
 
 ## 9. Tury z kilkoma wywołaniami i odcinki przed błędem i po nim
 
-- **Kilka wywołań w turze (D04 A):** tokeny idą w kolejności wykonania (kolejność z odpowiedzi); granice tur nie
+- **Kilka wywołań w turze (D04):** tokeny idą w kolejności wykonania (kolejność z odpowiedzi); granice tur nie
   zmieniają odległości. Numer tury i pozycja w turze są zapisane osobno i służą jako cechy opisowe: odsetek tur
   z kilkoma wywołaniami, średnia liczba wywołań w turze, odsetek porównań wysłanych w jednej turze bez zamian (model nie
   zna wtedy wyników przed wysłaniem kolejnych). Przebiegi, w których ponad połowa wywołań jest w turach wielowywołaniowych,
@@ -182,7 +183,7 @@ się po obejrzeniu przebiegów modeli; ślady pilotażu służą tylko do sprawd
 - Zgodność analizatora z kodowaniem ręcznym na próbce 10% raportuje się (surowa, kappa); etykieta analizatora zostaje
   etykietą analizy głównej, a etykiety ręczne `new` są analizą eksploracyjną ([analysis-plan.md](analysis-plan.md)).
 
-## 11. KPI analizatora (D07 A)
+## 11. KPI analizatora (D07)
 
 - **KPI 1, trafność co najmniej 95%:** na części testowej przebiegów syntetycznych (sekcja 6) ze śladami pojedynczych
   algorytmów, czystymi i z zakłóceniami, wszystkie 6 algorytmów i N = 5, 10, 20, co najmniej 40 śladów testowych na
@@ -200,10 +201,10 @@ się po obejrzeniu przebiegów modeli; ślady pilotażu służą tylko do sprawd
 
 Wypełnia się w walidacji analizatora przed pełnym badaniem; do tego czasu wartości są puste.
 
-| Parametr | Wartość | Data | Wersja analizatora | Raport walidacji |
+| Parametr | Wartość | Data zamrożenia | Wersja analizatora | Raport walidacji |
 |---|---|---|---|---|
 | `tau_5`, `tau_10`, `tau_20` | | | | |
 | `lambda`, `m_min` | | | | |
 | `tau_H` | | | | |
 | `tau_S` | | | | |
-| `delta` | 0,02 (z góry, sekcja 4) | 2026-11-20 | - | - |
+| `delta` | 0,02 (z góry, sekcja 4) | ustalona w protokole przed pilotażem | - | - |

@@ -27,15 +27,14 @@ z przypomnieniem, błąd wstrzyknięty `one_off` w trzecie poprawne wywołanie (
 zapytania po błędzie API, koniec na limicie kroków i wywołanie pominięte po nim. Ceny, skróty i ziarna w przykładach
 są zmyślone; tablica `[4, 6, 3, 1, 2]` to instancja ręczna (`generator: null`), bo nie jest permutacją 1..N.
 
-## Wersja 2 (2026-11-20)
+## Wersja 2
 
 Protokół eksperymentu (`docs/protocol/`, sekcja „Zgodność ze schematami” w jego README) wymagał pól, których v1 nie
 miał. Zmiany są niezgodne z v1, więc to nowa wersja główna, a nie wersja `1.1`: `run_id` liczy się teraz także
 z `run_attempt`, przybyły pola wymagane, reguły błędów na konfigurację (`fault_rule`, `rule_index`) zastąpił harmonogram
 na instancję, limity czasu przeszły z konfiguracji do modelu, a etykiety analizatora są etykietami protokołu. v1 nie
-był używany: nie czytał go żaden kod ani zapis danych, więc v2 zastępuje v1 bez czytnika v1 (decyzja przyjęta
-w wariancie A). Pliki `*.v1.schema.json` usunięto 20.11.2026 (są w historii Gita); skrypt sprawdza tylko
-`*.v2.schema.json`.
+był używany: nie czytał go żaden kod ani zapis danych, więc v2 zastępuje v1 bez czytnika v1. Pliki
+`*.v1.schema.json` są tylko w historii Gita; skrypt sprawdza `*.v2.schema.json`.
 
 | Obszar | v1 | v2 |
 |---|---|---|
@@ -58,7 +57,7 @@ w wariancie A). Pliki `*.v1.schema.json` usunięto 20.11.2026 (są w historii Gi
   protokół D04).
 - Gdy wywołanie kończy przebieg z `step_limit` albo `too_many_errors`, dalsze wywołania tej tury są zapisane jako
   pominięte: `skipped_reason` równe `end_reason`, `step: null`, `executed: false`, `is_error: false`, `result: null`,
-  stan bez zmian; nie są krokami (decyzja przyjęta w wariancie A). Wywołania po `done` w tej samej turze dostają błąd
+  stan bez zmian; nie są krokami. Wywołania po `done` w tej samej turze dostają błąd
   walidacji `after_done` (protokół prompts.md, sekcja 2) i są krokami.
 - `validation_error` (`unknown_tool`, `bad_arguments`, `out_of_range`, `same_index`, `illegal_move`, `after_done`;
   bez błędu „nadmiarowego wywołania”, bo kilka wywołań w turze jest dozwolonych, a `parallel_tool_calls` ma tylko
@@ -87,7 +86,7 @@ w wariancie A). Pliki `*.v1.schema.json` usunięto 20.11.2026 (są w historii Gi
   `full`), `condition` to warunek (`main`, `faults`), `prompt.prompt_variant` to wariant tekstów (`main` albo grupa
   pilotażu, np. `no_announcement`, `compare_symbols`). Jeden etap ma kilka konfiguracji, każda z własnym `series_id`:
   jedna na warunek, w warunku `faults` jedna na typ błędu (np. `full-main`, `full-faults-one-off`,
-  `full-faults-persistent`; decyzja przyjęta w wariancie A), bo `run_id` liczy się z `series_id`, a oba typy błędów idą na
+  `full-faults-persistent`), bo `run_id` liczy się z `series_id`, a oba typy błędów idą na
   tych samych instancjach. Schemat konfiguracji pilnuje: w serii `full` i w warunku `faults` tylko wariant `main`;
   `announcement_requested: false` dokładnie w wariancie `no_announcement`; wyniki `compare` jako symbole dokładnie
   w wariancie `compare_symbols`; `faults` dokładnie w warunku `faults`; `one_off` ma `fault_length` 1.

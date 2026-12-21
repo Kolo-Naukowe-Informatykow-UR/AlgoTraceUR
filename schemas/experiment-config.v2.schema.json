@@ -202,7 +202,7 @@
         },
         "tool_choice": { "enum": ["auto", "required", "none"] },
         "parallel_tool_calls": {
-          "description": "Several tool calls in one turn are allowed and executed one after another in their order (protocol D04 A): the adapter never disables them, and true is the only value of v2.",
+          "description": "Several tool calls in one turn are allowed and executed one after another in their order (protocol D04): the adapter never disables them, and true is the only value of v2.",
           "type": "boolean",
           "const": true
         },
