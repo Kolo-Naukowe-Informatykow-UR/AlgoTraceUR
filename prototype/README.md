@@ -8,7 +8,7 @@ nie importuje żaden program w `src/`, a jego wyniki nie są danymi badania.
 
 ## Skąd jest kod
 
-- Źródło: prywatne repozytorium `tool-calling-sandbox` lidera (projekt zaliczeniowy z przedmiotu WZWI, etap 3).
+- Źródło: prywatne repozytorium `tool-calling-sandbox` lidera (jego projekt zaliczeniowy).
 - Commit źródłowy: `24b10613ab391dad1324250977702865d79d23a3` (18.12.2026), skopiowany 20.12.2026.
 - Sposób: pliki śledzone z tego commitu (`git archive`), bez historii gita.
 - Zmiany względem źródła (tylko konwencje repozytorium, zachowanie kodu bez zmian):
