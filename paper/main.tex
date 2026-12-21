@@ -15,7 +15,8 @@
 % ---------- Language ----------
 % Main language of the text: main=english (team decision); the abstract is in both languages.
 \usepackage[polish,main=english]{babel}
-\usepackage{csquotes}
+% autostyle: \enquote follows the current language („…” inside otherlanguage{polish})
+\usepackage[autostyle]{csquotes}
 
 % ---------- Page layout and typography ----------
 \usepackage[margin=2.5cm]{geometry}
@@ -26,6 +27,9 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+\usepackage{array}
+% ragged-right paragraph column for narrow table cells
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 \usepackage{tikz}
@@ -36,12 +40,17 @@
 % ---------- Bibliography ----------
 \usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=10]{biblatex}
 \addbibresource{references.bib}
+% extra stretch for long author lists, no overfull lines in the full bibliography
+\appto{\bibsetup}{\emergencystretch=1em}
+
+% ---------- Pseudocode float ----------
+% before hyperref: loaded after it, float.sty doubles the anchors of figures and tables (TeX Live 2026)
+\usepackage{algorithm}
 
 % ---------- Hyperlinks (near the end of the preamble) ----------
 \usepackage[hidelinks]{hyperref}
 
-% ---------- Pseudocode (after hyperref) ----------
-\usepackage{algorithm}
+% ---------- Pseudocode ----------
 \usepackage{algpseudocode}
 % Polish name of the algorithm float, used only inside otherlanguage{polish}.
 \addto\captionspolish{\floatname{algorithm}{Algorytm}}
