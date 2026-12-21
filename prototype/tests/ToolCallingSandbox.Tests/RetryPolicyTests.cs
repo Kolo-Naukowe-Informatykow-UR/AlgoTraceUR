@@ -110,10 +110,11 @@ public sealed class RetryPolicyTests
     [Fact]
     public async Task KeyValuesNeverReachErrorsOrRecords()
     {
-        const string variable = "GEMINI_API_KEY_3";
+        const string variable = "TCS_TEST_RETRY_KEY";
         const string fakeKey = "fake-key-value-1234567890";
         var previous = Environment.GetEnvironmentVariable(variable);
         Environment.SetEnvironmentVariable(variable, fakeKey);
+        Secrets.Protect(variable);
         try
         {
             var (meter, _, _) = Create(Spec, Fail(new ClientError($"invalid key {fakeKey}", 400, "INVALID_ARGUMENT", new InvalidOperationException("inner"))));
@@ -160,24 +161,6 @@ public sealed class RetryPolicyTests
 
         Assert.Equal(TimeSpan.Zero, first);
         Assert.True(second > TimeSpan.FromMilliseconds(200));
-    }
-
-[Fact]
-    public async Task ObserverSeesTheRetryAndTheRequest()
-    {
-        var observer = new RetryObserver();
-        var inner = new FlakyClient([Fail(new ServerError("unavailable", 503, "UNAVAILABLE", new InvalidOperationException("inner")))]);
-        var meter = new MeteringChatClient(inner, Spec, new RunClock(TimeSpan.FromMinutes(15)), new Pacer(), observer)
-        {
-            Delay = (_, _) => Task.CompletedTask,
-        };
-
-        await Send(meter);
-
-        var (attempt, wait) = Assert.Single(observer.Retries);
-        Assert.Equal("5xx", attempt.Outcome);
-        Assert.True(wait > TimeSpan.Zero);
-        Assert.Equal(["5xx", "ok"], Assert.Single(observer.Requests).Attempts.Select(item => item.Outcome));
     }
 
     private static ApiException Error429(string quotaId, string retryDelay) => new ClientError(
@@ -237,21 +220,6 @@ public sealed class RetryPolicyTests
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
         public void Dispose()
-        {
-        }
-    }
-
-    private sealed class RetryObserver : IRunObserver
-    {
-        public List<ModelRequestRecord> Requests { get; } = [];
-
-        public List<(AttemptRecord Attempt, TimeSpan Wait)> Retries { get; } = [];
-
-        public void OnRequest(ModelRequestRecord request) => Requests.Add(request);
-
-        public void OnRetry(AttemptRecord attempt, TimeSpan wait) => Retries.Add((attempt, wait));
-
-        public void OnCall(ToolCallRecord call)
         {
         }
     }

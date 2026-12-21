@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text.Json;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using ToolCallingSandbox.Tasks;
@@ -23,8 +22,7 @@ public sealed class CallRecorder(
     TaskEnvironment environment,
     RunClock clock,
     int callBudget,
-    TimeSpan callTimeout,
-    IRunObserver? observer = null)
+    TimeSpan callTimeout)
 {
     private readonly List<ExecutedCall> _calls = [];
 
@@ -87,7 +85,7 @@ public sealed class CallRecorder(
             clock.Add(stopwatch.Elapsed);
         }
 
-        var call = new ExecutedCall(
+        _calls.Add(new ExecutedCall(
             context.CallContent,
             context.Iteration,
             context.FunctionCallIndex,
@@ -95,11 +93,7 @@ public sealed class CallRecorder(
             category,
             failure is null ? result?.ToString() : $"{failure.GetType().Name}: {failure.Message}",
             environment.StateChanges != changesBefore,
-            Math.Round(stopwatch.Elapsed.TotalMilliseconds, 2));
-        _calls.Add(call);
-        observer?.OnCall(new ToolCallRecord(_calls.Count, call.Iteration, call.Index, call.Content.Name,
-            JsonSerializer.Serialize(call.Content.Arguments), call.Outcome, call.ErrorCategory, call.Result,
-            call.StateChanged, call.DurationMs));
+            Math.Round(stopwatch.Elapsed.TotalMilliseconds, 2)));
 
         if (outcome == CallOutcomes.Ok && context.Function.Name == environment.FinalToolName)
         {

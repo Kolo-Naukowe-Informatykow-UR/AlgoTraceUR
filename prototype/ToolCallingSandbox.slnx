@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/ToolCallingSandbox.Showcase/ToolCallingSandbox.Showcase.csproj" />
     <Project Path="src/ToolCallingSandbox/ToolCallingSandbox.csproj" />
   </Folder>
   <Folder Name="/tests/">

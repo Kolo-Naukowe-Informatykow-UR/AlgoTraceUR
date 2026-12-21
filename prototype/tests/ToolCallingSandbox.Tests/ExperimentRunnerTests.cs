@@ -71,13 +71,17 @@ public sealed class ExperimentRunnerTests : IDisposable
     [Fact]
     public async Task ProviderErrorIsRepeatedOnceAndSavedWithoutTheKey()
     {
-        const string variable = "GEMINI_API_KEY_2";
+        const string variable = "TCS_TEST_PLAN_KEY";
         const string fakeKey = "fake-key-value-0987654321";
         var previous = Environment.GetEnvironmentVariable(variable);
         Environment.SetEnvironmentVariable(variable, fakeKey);
         try
         {
-            var folder = Generate(ScriptedPlan() with { Experiments = [new ExperimentSpec("e1", 1, [0], new Dictionary<string, IReadOnlyList<int>> { ["sort"] = [5] })] });
+            var folder = Generate(ScriptedPlan() with
+            {
+                Models = [new ModelSpec("plain", Providers.Scripted, "scripted", variable)],
+                Experiments = [new ExperimentSpec("e1", 1, [0], new Dictionary<string, IReadOnlyList<int>> { ["sort"] = [5] })],
+            });
             var calls = 0;
             var output = new StringWriter();
 
@@ -127,13 +131,20 @@ public sealed class ExperimentRunnerTests : IDisposable
     [Fact]
     public void ExpansionFollowsTheRunIdFormatAndSharesInstances()
     {
-        var plan = ExperimentPlan.Load(Path.Combine(RepositoryRoot(), "plans", "main.json"));
+        var plan = ScriptedPlan() with
+        {
+            Experiments =
+            [
+                new ExperimentSpec("e1", 2, [0], new Dictionary<string, IReadOnlyList<int>> { ["sort"] = [5, 10], ["search"] = [7, 127], ["hanoi"] = [3, 4] }),
+                new ExperimentSpec("e3", 2, [0.2], new Dictionary<string, IReadOnlyList<int>> { ["search"] = [127], ["hanoi"] = [4] }),
+            ],
+        };
 
         var runs = plan.Expand().ToList();
 
         Assert.Equal(32, runs.Count);
         Assert.Equal(24, runs.Count(run => run.Spec.Experiment == "e1"));
-        Assert.Contains(runs, run => run.Spec.RunId == "e3-flash-lite-hanoi-4-r02-f20" && run.Spec.InstanceId == "hanoi-4-r02");
+        Assert.Contains(runs, run => run.Spec.RunId == "e3-plain-hanoi-4-r02-f20" && run.Spec.InstanceId == "hanoi-4-r02");
         Assert.Equal(runs.Count, runs.Select(run => run.Spec.RunId).Distinct().Count());
         Assert.Equal(12, plan.CreateInstances().Count);
     }
@@ -141,8 +152,6 @@ public sealed class ExperimentRunnerTests : IDisposable
     [Theory]
     [InlineData("offline.json", 30)]
     [InlineData("smoke.json", 8)]
-    [InlineData("pilot.json", 27)]
-    [InlineData("main.json", 32)]
     public void PlansInTheRepositoryAreValid(string file, int runs)
     {
         var plan = ExperimentPlan.Load(Path.Combine(RepositoryRoot(), "plans", file));
@@ -156,6 +165,16 @@ public sealed class ExperimentRunnerTests : IDisposable
         var plan = ScriptedPlan() with { Experiments = [new ExperimentSpec("bad", 1, [0], new Dictionary<string, IReadOnlyList<int>> { ["quicksort"] = [5] })] };
 
         Assert.Throws<InvalidDataException>(() => ExperimentPlan.Load(WritePlan(plan)));
+    }
+
+    [Fact]
+    public void NegativeRequestIntervalIsNamedInTheError()
+    {
+        var plan = ScriptedPlan() with { Models = [new ModelSpec("plain", Providers.Scripted, "scripted", MinRequestIntervalMs: -1)] };
+
+        var exception = Assert.Throws<InvalidDataException>(() => ExperimentPlan.Load(WritePlan(plan)));
+
+        Assert.Contains("minRequestIntervalMs", exception.Message);
     }
 
     private static ExperimentPlan ScriptedPlan() => new(

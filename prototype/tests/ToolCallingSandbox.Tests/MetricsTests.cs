@@ -111,7 +111,7 @@ public sealed class MetricsTests : IDisposable
     }
 
     [Fact]
-    public void ReportWritesRunsTablesAndCharts()
+    public void ReportWritesRunsAndTables()
     {
         var folder = Path.Combine(_root, "experiment");
         var store = new RunStore(folder);
@@ -145,7 +145,6 @@ public sealed class MetricsTests : IDisposable
             expected.Add(Path.Combine(report, name + ".md"));
         }
 
-        expected.AddRange(new[] { "success-vs-size-search", "efficiency-search", "faults-search" }.Select(name => Path.Combine(report, name + ".png")));
         Assert.All(expected, path => Assert.True(File.Exists(path) && new FileInfo(path).Length > 0, path));
         Assert.Equal(1 + number, File.ReadAllLines(Path.Combine(folder, "runs.csv")).Length);
         Assert.Contains($"{expected.Count} files written", output.ToString());

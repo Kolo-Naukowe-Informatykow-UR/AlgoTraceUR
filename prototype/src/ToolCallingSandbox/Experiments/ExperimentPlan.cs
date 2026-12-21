@@ -40,6 +40,14 @@ public sealed record ExperimentPlan(
         var plan = JsonSerializer.Deserialize<ExperimentPlan>(File.ReadAllText(path), Json.Options)
             ?? throw new InvalidDataException($"{path} is empty");
         plan.Validate();
+        foreach (var model in plan.Models)
+        {
+            if (!string.IsNullOrWhiteSpace(model.ApiKeyVariable))
+            {
+                Secrets.Protect(model.ApiKeyVariable);
+            }
+        }
+
         return plan;
     }
 
@@ -67,7 +75,7 @@ public sealed record ExperimentPlan(
 
                 if (model.MaxAttempts < 1 || model.AttemptTimeoutMs < 1 || model.MinRequestIntervalMs < 0)
                 {
-                    problems.Add($"model '{model.Key}': maxAttempts and attemptTimeoutMs must be positive");
+                    problems.Add($"model '{model.Key}': maxAttempts and attemptTimeoutMs must be positive, minRequestIntervalMs must not be negative");
                 }
 
                 problems.AddRange((model.Scenarios ?? []).Where(scenario => !ScriptedChatClient.KnownScenarios.Contains(scenario))

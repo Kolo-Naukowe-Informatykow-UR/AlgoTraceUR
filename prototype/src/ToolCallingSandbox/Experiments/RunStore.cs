@@ -65,7 +65,7 @@ public sealed class RunStore(string folder)
 
     public void AppendStop(string modelKey, string runId, string quotaId, string message) =>
         File.AppendAllText(StopsPath, Secrets.Redact(string.Join('\t',
-            DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture),
+            DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
             modelKey,
             runId,
             quotaId,

@@ -19,12 +19,11 @@ public static class AgentRunner
         RunLimits limits,
         Pacer pacer,
         CancellationToken cancellationToken,
-        Func<ModelSpec, TaskInstance, IChatClient>? clientFactory = null,
-        IRunObserver? observer = null)
+        Func<ModelSpec, TaskInstance, IChatClient>? clientFactory = null)
     {
         var environment = TaskEnvironment.Create(instance);
         var clock = new RunClock(TimeSpan.FromMinutes(limits.ActiveRunMinutes));
-        var recorder = new CallRecorder(environment, clock, instance.CallBudget, TimeSpan.FromMilliseconds(limits.CallTimeoutMs), observer);
+        var recorder = new CallRecorder(environment, clock, instance.CallBudget, TimeSpan.FromMilliseconds(limits.CallTimeoutMs));
         var tools = environment.CreateTools();
         if (spec.FaultRate > 0)
         {
@@ -47,7 +46,7 @@ public static class AgentRunner
                 loop.AllowConcurrentInvocation = false;
                 loop.IncludeDetailedErrors = true;
             })
-            .Use(inner => meter = new MeteringChatClient(inner, model, clock, pacer, observer))
+            .Use(inner => meter = new MeteringChatClient(inner, model, clock, pacer))
             .BuildAIAgent(new ChatClientAgentOptions
             {
                 Name = instance.Family,
@@ -59,7 +58,7 @@ public static class AgentRunner
 
         using var wallSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         wallSource.CancelAfter(TimeSpan.FromMinutes(limits.WallRunMinutes));
-        var startedAt = DateTimeOffset.Now;
+        var startedAt = DateTimeOffset.UtcNow;
         var wall = Stopwatch.StartNew();
         AgentResponse? response = null;
         string? endReason = null;

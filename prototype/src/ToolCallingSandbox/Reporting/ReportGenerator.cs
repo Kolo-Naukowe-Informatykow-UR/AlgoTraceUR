@@ -52,11 +52,6 @@ public static class ReportGenerator
             Done(markdownPath);
         }
 
-        foreach (var chart in Charts.Write(runs, reportFolder))
-        {
-            Done(chart);
-        }
-
         output.WriteLine($"{written} files written");
         return ExitCodes.Done;
     }

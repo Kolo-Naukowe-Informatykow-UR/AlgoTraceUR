@@ -112,7 +112,7 @@ public static class ExperimentRunner
             {
                 store.AppendStop(run.Model.Key, run.Spec.RunId, exception.QuotaId, exception.Message);
                 output.WriteLine($"daily quota {exception.QuotaId} of model '{run.Model.Key}' is used up at {run.Spec.RunId}; " +
-                    "nothing was saved for this run; resume after 9:00 Polish time (midnight Pacific)");
+                    "nothing was saved for this run; resume after the daily quota resets, midnight Pacific time");
                 return ExitCodes.DailyQuota;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

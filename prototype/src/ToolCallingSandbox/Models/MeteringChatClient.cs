@@ -66,8 +66,7 @@ public sealed class MeteringChatClient(
     IChatClient innerClient,
     ModelSpec spec,
     RunClock clock,
-    Pacer pacer,
-    IRunObserver? observer = null)
+    Pacer pacer)
     : DelegatingChatClient(innerClient)
 {
     private readonly List<ModelRequestRecord> _requests = [];
@@ -128,7 +127,6 @@ public sealed class MeteringChatClient(
                 }
 
                 waitBefore = RetryPolicy.Backoff(number, failure.RetryDelay, _jitter);
-                observer?.OnRetry(attempts[^1], waitBefore);
                 await Delay(waitBefore, cancellationToken);
                 if (clock.IsExceeded)
                 {
@@ -169,7 +167,7 @@ public sealed class MeteringChatClient(
         }
 
         var usage = response?.Usage;
-        var request = new ModelRequestRecord(
+        _requests.Add(new ModelRequestRecord(
             Index: round + 1,
             MessagesSent: sent.Count,
             ToolsOffered: options?.Tools?.Count ?? 0,
@@ -183,9 +181,7 @@ public sealed class MeteringChatClient(
             FinishReason: response?.FinishReason?.Value,
             ModelId: response?.ModelId,
             PacingWaitMs: Ms(pacingWait),
-            Attempts: [.. attempts]);
-        _requests.Add(request);
-        observer?.OnRequest(request);
+            Attempts: [.. attempts]));
     }
 
     private static double Ms(TimeSpan span) => Math.Round(span.TotalMilliseconds, 1);
