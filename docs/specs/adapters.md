@@ -202,8 +202,8 @@ Jedno `GetResponseAsync` (numer zapytania `n` rośnie o 1):
    `error_type` to typ z ciała błędu dostawcy (`error.type`, `error.code`, `error.status`), a bez niego `http_<status>`.
 4. **Mapowanie odpowiedzi:** tekst, rozumowanie, wywołania (`arguments_raw` z surowego ciała przez
    `JsonElement.GetRawText()`, nie z obiektu SDK), `finish_reason`, `usage`, `ModelId`, `ResponseId`,
-   `system_fingerprint`, `latency_ms`, `attempts`, `retries`. Gdy dostawca nie nadaje identyfikatora wywołania (Gemini,
-   Ollama): `call_<n>_<indeks>`.
+   `system_fingerprint`, `latency_ms`, `attempts`, `retries`. Gdy odpowiedź nie niesie identyfikatora wywołania (bywa
+   tak w Gemini; Ollama 0.40.25 nadaje własne `call_...`): `call_<n>_<indeks>`.
 5. **Zapis surowy** (gdy `RawLogPath` nie jest `null`): linia dopisana i zapisana na dysk przed zwrotem; `raw_ref` =
    `<run_id>.raw.jsonl#<n>`.
 6. **Zwrot:** `ChatResponse` albo niepowodzenie (sekcja 6). Anulowanie w dowolnym miejscu (także w czasie czekania)
@@ -306,22 +306,33 @@ dokumentacji dostawców; nie powtarzamy ich tu. Dla kodu w C#:
   przez SDK; adapter Anthropic nie wysyła `disable_parallel_tool_use` wcale (protokół: pole niewysyłane), więc
   test sprawdza, że ciała żądania go nie mają.
 - `ChatResponse` nie niesie nagłówków HTTP: `RecordingHandler` (`DelegatingHandler`) wpinamy w `HttpClient` przekazany
-  SDK (OpenAI: `HttpClientPipelineTransport` w opcjach; Anthropic i Google: własny `HttpClient`). Czy każde SDK to
-  przyjmuje i jak wyłączyć jego ponawianie, sprawdź przy pierwszym adapterze.
+  SDK (OpenAI: `Transport` z `HttpClientPipelineTransport`; Anthropic: `HttpClient`; Google: `HttpClientFactory`
+  w opcjach klienta).
+- Ponawianie w SDK (sprawdzone w kodzie 21.12.2026): `OpenAI` domyślnie 3 dodatkowe próby, wyłącza je
+  `RetryPolicy = new ClientRetryPolicy(0)`; `Anthropic` 2, wyłącza je `MaxRetries = 0`; `Google.GenAI` nie ponawia,
+  dopóki nie poda się `HttpRetryOptions`.
+- `finish_reason` licz z surowej odpowiedzi (4.4), nie z `ChatResponse.FinishReason` klienta z SDK: klient
+  `Google.GenAI` 2.7.0 zamienia `MALFORMED_FUNCTION_CALL` i `UNEXPECTED_TOOL_CALL` na `ToolCalls`, a wartości
+  nieznane na `ContentFilter`.
 - Pętla ponawiania jest nasza, bo musi wypełnić `retries`; `Microsoft.Extensions.Http.Resilience` może dać potok
   `HttpClient`, ale wpisy prób i `Retry-After` zapisuje adapter.
 - Pola dostawcy spoza wspólnego modelu: `ChatOptions.RawRepresentationFactory` (żądanie) i `RawRepresentation` (odpowiedź).
 - Źródła: `https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai`, `https://github.com/dotnet/extensions`,
   `https://github.com/openai/openai-dotnet`, `https://github.com/anthropics/anthropic-sdk-csharp`,
-  `https://github.com/googleapis/dotnet-genai`, `https://docs.ollama.com/api/openai-compatibility`.
+  `https://github.com/googleapis/dotnet-genai`, `https://docs.ollama.com/api/chat`.
 
 ## 10. Do ustalenia
 
 - **Ollama: API i wywołania.** Decyzja [0001](../decisions/0001-stos-technologiczny.md) mówi o `/v1/chat/completions` i
   o tym, że adapter wykonuje pierwsze wywołanie, a resztę oznacza; protokół
   ([run-settings.md](../protocol/run-settings.md) §1-2, [prompts.md](../protocol/prompts.md) §2) wymaga `/api/chat` z
-  `think: false` i `options`, a wszystkie wywołania tury wykonuje środowisko. Spec idzie za protokołem. Propozycja:
-  poprawić 0001 nowym zapisem; do tego czasu adapter obcina końcówkę `/v1` z `api.base_url`.
+  `think: false` i `options`, a wszystkie wywołania tury wykonuje środowisko. Spec idzie za protokołem. Poprawia to
+  proponowana decyzja [0004](../decisions/0004-stos-technologiczny-poprawiony.md), która czeka na zespół. Adapter
+  obcina końcówkę `/v1` z `api.base_url`, dopóki ma ją przykład konfiguracji.
+- **Ollama i za długa historia.** Domyślnie serwer po cichu ucina początek rozmowy
+  ([run-settings.md](../protocol/run-settings.md) §5). Według kodu 0.40.25 `/api/chat` z `truncate: false`
+  i `shift: false` zwraca wtedy HTTP 400. Propozycja: sprawdzić to na żywo i, jeśli działa, zaproponować zespołowi
+  zmianę protokołu; do tego czasu adapter tych pól nie wysyła.
 - **Przykład konfiguracji Ollamy** (`experiment-config.pilot-sort.json`) ma `temperature` 0.8, `top_p` 0.9, `seed` 42
   i `/v1`, a protokół ich nie wysyła (poza `seed` = ziarno instancji). Propozycja: adapter wysyła każde pole
   niebędące `null`, konfiguracje serii mają tu `null`; przykład poprawia właściciel schematów.

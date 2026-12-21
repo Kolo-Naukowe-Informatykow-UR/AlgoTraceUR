@@ -77,8 +77,8 @@ Protokół dopuszcza kilka wywołań w turze i wysyła `tool_choice: auto` ([run
   wymaga `name` zgodnego z wywołaniem (inaczej HTTP 400), flagi błędu nie ma, więc błąd idzie jako treść
   (`{"error": ...}`). Rola `Content` z wynikami: dokumentacja `generateContent` podaje `user`, README SDK Pythona
   `tool` (**Do sprawdzenia**).
-- Ollama: gdy odpowiedź nie niesie identyfikatora wywołania, adapter nadaje własny (`call_<numer zapytania>_<indeks>`);
-  **Do sprawdzenia** dla 0.40.x.
+- Ollama 0.40.25 nadaje wywołaniom identyfikatory `call_...` (kod serwera, 21.12.2026); gdy odpowiedź go nie niesie,
+  adapter nadaje własny (`call_<numer zapytania>_<indeks>`).
 - Flaga błędu wyniku jest tylko u Anthropic (`is_error`); reszta dostaje sam tekst zaczynający się od `Error:`
   ([prompts.md](../protocol/prompts.md) §9).
 - Argumenty obiektowe (Anthropic, Gemini, Ollama) zapisuje się z zachowaniem kolejności pól i bez przeformatowania;
@@ -122,9 +122,10 @@ Poziom rozumowania zestawu A: [run-settings.md](../protocol/run-settings.md) §2
 | Gemini | `candidates[].finishReason`: `STOP`, `MAX_TOKENS`, `SAFETY` i inne filtry, `MALFORMED_FUNCTION_CALL`, `UNEXPECTED_TOOL_CALL`, `TOO_MANY_TOOL_CALLS`, `MISSING_THOUGHT_SIGNATURE`, `MALFORMED_RESPONSE`; wywołania poznaje się po częściach `functionCall` (powód to nadal `STOP`) |
 | Ollama | `done_reason`: `stop`, `length`, `load`; wywołania w `message.tool_calls` |
 
-Mapowanie na wartości `finish_reason` schematu: [adapters.md](../specs/adapters.md) §4. Biblioteki tłumaczące na
-Chat Completions (LiteLLM i podobne) zniekształcają te wartości (np. `pause_turn` na `length`,
-`MALFORMED_FUNCTION_CALL` na `stop`), dlatego adaptery czytają odpowiedź dostawcy bezpośrednio. Ucięta odpowiedź
+Mapowanie na wartości `finish_reason` schematu: [adapters.md](../specs/adapters.md) §4. Warstwy pośrednie zmieniają te
+wartości (stan z 21.12.2026: LiteLLM 1.114.2 `pause_turn` na `length` i `MALFORMED_FUNCTION_CALL` na `stop`,
+any-llm 1.59.2 `pause_turn` na `stop`, `IChatClient` z `Google.GenAI` 2.7.0 `MALFORMED_FUNCTION_CALL` na
+`ToolCalls`), dlatego adaptery czytają powód z surowej odpowiedzi dostawcy. Ucięta odpowiedź
 (`max_tokens`, `length`) może mieć niepełny blok narzędzia; nie naprawia się go.
 
 ## 7. Tokeny i pamięć podręczna
@@ -160,10 +161,11 @@ Chat Completions (LiteLLM i podobne) zniekształcają te wartości (np. `pause_t
 - Anthropic 429 bez `retry-after` bywa limitem wydatków (ponawianie nie pomaga); brak kredytów bywa zgłaszany jako
   400 z komunikatem o saldzie (**Do sprawdzenia**). OpenAI 429 z kodem `insufficient_quota` to brak środków.
 - Przekroczenie kontekstu to 400 z komunikatem (Anthropic "prompt is too long", OpenAI kod `context_length_exceeded`,
-  Gemini `INVALID_ARGUMENT` o liczbie tokenów wejścia). Ollama tego błędu nie daje: po cichu ucina początek rozmowy,
-  co środowisko wykrywa z `prompt_eval_count` ([run-settings.md](../protocol/run-settings.md) §5).
+  Gemini `INVALID_ARGUMENT` o liczbie tokenów wejścia). Ollama w ustawieniach domyślnych tego błędu nie daje: po cichu
+  ucina początek rozmowy, co środowisko wykrywa z `prompt_eval_count` ([run-settings.md](../protocol/run-settings.md)
+  §5). Z `truncate: false` i `shift: false` w `/api/chat` zwraca HTTP 400 (kod 0.40.25; **Do sprawdzenia** na żywo).
 - Ponawianie w SDK jest domyślnie włączone: `openai` i `anthropic` 2 próby (połączenie, 408, 409, 429, >=500),
-  `OpenAI` .NET 3 próby (**Do sprawdzenia**), `Google.GenAI` opcjonalne (`HttpRetryOptions`). Wyłącz wszystkie i
+  `OpenAI` .NET 3 dodatkowe próby, `Google.GenAI` opcjonalne (`HttpRetryOptions`). Wyłącz wszystkie i
   ponawiaj we własnej pętli; listę kodów, czekanie i limity prób ustala protokół
   ([run-settings.md](../protocol/run-settings.md) §6), nie dostawca.
 - Wersja modelu: OpenAI zwraca `model` (snapshot z datą, jeśli wysłano alias) i `service_tier`; Anthropic `model` (od
@@ -180,7 +182,8 @@ w `settings` konfiguracji znaczy "nie wysyłać" i adapter trzyma się tego bez 
 ## 10. Ollama
 
 - Używamy natywnego `POST /api/chat` z `"stream": false`, nie `/v1`: tylko tam działają `options.num_ctx` (w `/v1`
-  okna nie ustawisz, domyślne bywa 4096) i `think`. Adres bazowy konfiguracji bywa podany z `/v1`; adapter go obcina.
+  okna nie ustawisz) i `think`. Domyślne okno zależy od pamięci karty graficznej: 4096 tokenów, od około 24 GiB
+  32 768, od około 48 GiB 262 144 (kod 0.40.25). Adres bazowy konfiguracji bywa podany z `/v1`; adapter go obcina.
 - Żądanie: `model`, `messages`, `tools`, `stream`, `think`, `options` (`num_ctx`, `num_predict`, `seed`, opcjonalnie
   `temperature` itd. tylko gdy konfiguracja je podaje), `keep_alive` (model zostaje w pamięci domyślnie 5 minut).
 - Odpowiedź: `message` (`content`, `thinking`, `tool_calls`), `done_reason`, `prompt_eval_count`, `eval_count`,
