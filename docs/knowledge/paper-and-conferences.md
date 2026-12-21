@@ -1,11 +1,11 @@
 # Tekst badania i konferencje: budowa artykułu, wymagania miejsc zgłoszenia
 
 Plik zbiera, jak jest zbudowany tekst badania i gdzie zostanie zgłoszony, żeby osoby piszące tekst i zgłoszenie
-konferencyjne nie potrzebowały innego źródła. **Stan: 20.11.2026** (strony organizatorów czytane 19-20.11.2026; edycje
-2027 w większości jeszcze nieogłoszone). Gdy [paper/README.md](../../paper/README.md) mówi coś innego, wygrywa
-repozytorium, a ten plik trzeba poprawić.
+konferencyjne nie potrzebowały innego źródła. Dane o miejscach zgłoszenia pochodzą ze stron organizatorów; edycje 2027
+w większości nie są jeszcze ogłoszone, więc część terminów to dane z edycji 2026. Budowanie i zasady pisania opisuje
+[paper/README.md](../../paper/README.md); gdy pliki się różnią, wygrywa tamten.
 
-## 1. Decyzje zespołu (20.11.2026)
+## 1. Decyzje zespołu
 
 - **Język**: tekst po angielsku (`main=english` w `paper/main.tex`), streszczenie także po polsku.
 - **Budowanie PDF**: LaTeX z `latexmk`, lokalnie i w GitHub Actions (PDF z CI jest jednakowy dla wszystkich).
@@ -119,8 +119,6 @@ dla AI) raczej nie wymagają przeniesienia praw. Dla miejsc z tomem (IEEE, Sprin
 > Regulamin w §2.5 ogranicza referaty do tematyki nauki i jej organizacji, co nie pasuje do sekcji AI; wyjaśnić
 > z organizatorem przed zgłoszeniem.
 
-> **Do sprawdzenia:** ostrzeżenia pierwszej budowy w CI (20.11.2026, zakończona sukcesem, PDF w artefakcie
-> `paper-pdf`): `main.log` i `main.blg` nie były jeszcze przejrzane (zob. `paper/README.md`).
 
 > **Do sprawdzenia:** SITEE 2027 (terminy; czy przyjmuje studentów innych uczelni, wymaga promotora jako ostatniego
 > autora) i POSTER 2027 (czy przyjmuje studentów I stopnia), jeśli zespół wybierze wcześniejsze wystąpienie.

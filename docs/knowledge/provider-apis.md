@@ -1,11 +1,11 @@
 # API dostawców: różnice, których adapter musi pilnować
 
-Stan dokumentacji dostawców: **19.11.2026** (ten dzień sprawdzono; nazwy modeli i pól mogą się zmienić do
-konfiguracji pilotażu w styczniu 2027, wtedy sprawdź ponownie). Plik zbiera fakty potrzebne do napisania adapterów
-([adapters.md](../specs/adapters.md), sekcja 9); ustawienia modeli zestawu A i reguły ponawiania ustala protokół
-([run-settings.md](../protocol/run-settings.md)), a gdy plik i protokół się różnią, wygrywa protokół. Punkty
-oznaczone **Do sprawdzenia** nie były potwierdzone w dokumentacji; sprawdź je pierwszym prawdziwym wywołaniem
-i popraw ten plik.
+Źródłem jest oficjalna dokumentacja dostawców (adresy w sekcji 1), a przy zachowaniu oprogramowania kod podanej
+wersji. Nazwy modeli i pól mogą się zmienić, więc przy konfiguracji pilotażu (styczeń 2027) sprawdź je ponownie. Plik
+zbiera fakty potrzebne do napisania adapterów ([adapters.md](../specs/adapters.md), sekcja 9); ustawienia modeli
+zestawu A i reguły ponawiania ustala protokół ([run-settings.md](../protocol/run-settings.md)), a gdy plik i protokół
+się różnią, wygrywa protokół. Punkty oznaczone **Do sprawdzenia** nie były potwierdzone w dokumentacji; sprawdź je
+pierwszym prawdziwym wywołaniem i popraw ten plik.
 
 ## 1. Adresy dokumentacji
 
@@ -77,7 +77,7 @@ Protokół dopuszcza kilka wywołań w turze i wysyła `tool_choice: auto` ([run
   wymaga `name` zgodnego z wywołaniem (inaczej HTTP 400), flagi błędu nie ma, więc błąd idzie jako treść
   (`{"error": ...}`). Rola `Content` z wynikami: dokumentacja `generateContent` podaje `user`, README SDK Pythona
   `tool` (**Do sprawdzenia**).
-- Ollama 0.40.25 nadaje wywołaniom identyfikatory `call_...` (kod serwera, 21.12.2026); gdy odpowiedź go nie niesie,
+- Ollama 0.40.25 nadaje wywołaniom identyfikatory `call_...` (kod serwera); gdy odpowiedź go nie niesie,
   adapter nadaje własny (`call_<numer zapytania>_<indeks>`).
 - Flaga błędu wyniku jest tylko u Anthropic (`is_error`); reszta dostaje sam tekst zaczynający się od `Error:`
   ([prompts.md](../protocol/prompts.md) §9).
@@ -123,7 +123,7 @@ Poziom rozumowania zestawu A: [run-settings.md](../protocol/run-settings.md) §2
 | Ollama | `done_reason`: `stop`, `length`, `load`; wywołania w `message.tool_calls` |
 
 Mapowanie na wartości `finish_reason` schematu: [adapters.md](../specs/adapters.md) §4. Warstwy pośrednie zmieniają te
-wartości (stan z 21.12.2026: LiteLLM 1.114.2 `pause_turn` na `length` i `MALFORMED_FUNCTION_CALL` na `stop`,
+wartości (LiteLLM 1.114.2 `pause_turn` na `length` i `MALFORMED_FUNCTION_CALL` na `stop`,
 any-llm 1.59.2 `pause_turn` na `stop`, `IChatClient` z `Google.GenAI` 2.7.0 `MALFORMED_FUNCTION_CALL` na
 `ToolCalls`), dlatego adaptery czytają powód z surowej odpowiedzi dostawcy. Ucięta odpowiedź
 (`max_tokens`, `length`) może mieć niepełny blok narzędzia; nie naprawia się go.

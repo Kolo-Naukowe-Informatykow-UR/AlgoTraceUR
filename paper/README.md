@@ -36,13 +36,13 @@ w każdej pełnej dystrybucji: `babel` (polski i angielski), `csquotes`, `biblat
 - **Edytor:** VS Code z rozszerzeniem LaTeX Workshop (receptura latexmk, skok źródło ↔ PDF) albo TeXstudio. Overleaf
   w planie darmowym nie ma synchronizacji z GitHubem, więc źródłem tekstu zostaje repozytorium.
 
-> Stan (23.11.2026): szablon kompiluje się lokalnie (TeX Live 2026, pdfLaTeX i LuaLaTeX) bez błędów i bez ostrzeżeń
-> w `main.log` i `main.blg`; próbna budowa z `\nocite{*}` składa wszystkie 113 wpisów `references.bib` bez ostrzeżeń
-> biber. PDF z CI ma ten sam tekst co lokalny.
+> Szablon kompiluje się lokalnie (TeX Live 2026, pdfLaTeX i LuaLaTeX) bez błędów i bez ostrzeżeń w `main.log` i
+> `main.blg`; próbna budowa z `\nocite{*}` składa wszystkie 113 wpisów `references.bib` bez ostrzeżeń biber. PDF z CI
+> ma ten sam tekst co lokalny.
 
 ## Zasady
 
-- Tekst jest po angielsku (`main=english` w `main.tex`, decyzja zespołu z 20.11.2026), streszczenie także po polsku.
+- Tekst jest po angielsku (`main=english` w `main.tex`, decyzja zespołu), streszczenie także po polsku.
   Struktura tekstu i wybrana konferencja: [docs/knowledge/paper-and-conferences.md](../docs/knowledge/paper-and-conferences.md),
   literatura do rozdziału 1: [docs/knowledge/literature.md](../docs/knowledge/literature.md).
 - Cytowania przez `\cite{klucz}` z `references.bib`; każda praca sprawdzona w źródle pierwotnym.

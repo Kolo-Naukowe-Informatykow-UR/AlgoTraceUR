@@ -1,9 +1,9 @@
 # Stan literatury: prace powiązane z AlgoTrace
 
 Plik służy do pisania rozdziału 1 tekstu (problem, cel, prace powiązane) i do uzasadniania decyzji projektowych.
-Stan literatury: 20.11.2026. Tam, gdzie repozytorium już coś rozstrzyga, wygrywa repozytorium: zob.
-[paper/README.md](../../paper/README.md) i [paper/references.bib](../../paper/references.bib) (113 wpisów). W
-nawiasach przy pracach jest klucz do użycia jako `\cite{klucz}`.
+Obejmuje prace opublikowane do 2026 roku, zebrane w [paper/references.bib](../../paper/references.bib) (113 wpisów);
+zasady tekstu są w [paper/README.md](../../paper/README.md). W nawiasach przy pracach jest klucz do użycia jako
+`\cite{klucz}`.
 
 ## Luka badawcza
 
@@ -99,7 +99,7 @@ rozpoznanym. Twierdzenie o nowości formułować z datą i zakresem przeszukania
 
 > **Do sprawdzenia:** metodę porównania deklaracji z trajektorią u Oota i in. oraz Liu i in. czytano tylko w
 > abstraktach lub częściowo; Simona (1975) tylko ze źródeł wtórnych; pełne teksty Perţicaş i Taherkhaniego nie były
-> czytane w całości. Agentic automata learning to zgłoszenie na ICLR 2027 w recenzji (stan 20.11.2026), a miejsce
+> czytane w całości. Agentic automata learning to zgłoszenie na ICLR 2027 w recenzji, a miejsce
 > publikacji NESTFUL i Dellibarda Varela i in. nie jest ustalone: przed oddaniem tekstu sprawdzić wersje. W pracy Song
 > i in. kolumna "Thinking" w tabeli 1 ma "Yes" także dla modelu, który tekst nazywa niemyślącym: sprawdzić w PDF.
 
@@ -132,6 +132,3 @@ rozpoznanym. Twierdzenie o nowości formułować z datą i zakresem przeszukania
    (`{LLM}`, `{Hanoi}`), podwójne nazwiska w klamrach, bez znaku `@` w komentarzach poza wpisami.
 5. Nie wymyślać danych: brakującego tomu, stron, DOI ani decyzji konferencji nie zgadywać; pole zostaje puste, a
    wątpliwość trafia do notatki. Po dodaniu wpisu sprawdzić, że klucz jest unikalny i plik się parsuje.
-
-> **Do sprawdzenia:** szablon zbudował się w CI z Biberem 20.11.2026, ale na prawdziwym tekście z cytowaniami
-> jeszcze nie: czy wszystkie wpisy składają się bez ostrzeżeń.

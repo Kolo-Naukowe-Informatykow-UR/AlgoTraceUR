@@ -3,10 +3,10 @@
 
 \TODO{summary of the formats in schemas/: experiment configuration, trace, results row, analyzer result.}
 
-An example of trace events (format to be decided):
+An excerpt from a run record: three \texttt{tool\_call} events, selected fields only.
 
 \begin{lstlisting}
-{"step": 1, "turn": 1, "tool": "compare", "args": {"i": 0, "j": 1}, "result": -1}
-{"step": 2, "turn": 2, "tool": "compare", "args": {"i": 1, "j": 2}, "result": 1}
-{"step": 3, "turn": 2, "tool": "swap", "args": {"i": 1, "j": 2}, "result": "ok"}
+{"event": "tool_call", "step": 1, "turn": 1, "tool": "compare", "arguments": {"i": 0, "j": 1}, "result": "less"}
+{"event": "tool_call", "step": 2, "turn": 2, "tool": "compare", "arguments": {"i": 1, "j": 2}, "result": "greater"}
+{"event": "tool_call", "step": 3, "turn": 3, "tool": "swap", "arguments": {"i": 1, "j": 2}, "result": "ok"}
 \end{lstlisting}
