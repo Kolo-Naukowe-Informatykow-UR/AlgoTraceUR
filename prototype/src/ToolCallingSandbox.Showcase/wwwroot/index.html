@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool-Calling Sandbox - showcase</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <strong>Tool-Calling Sandbox</strong>
+      <span>a language model solves tasks it cannot see, through tool calls only</span>
+    </div>
+    <nav class="tabs">
+      <button type="button" data-view="live" class="active">Live run</button>
+      <button type="button" data-view="replay">Replay</button>
+      <button type="button" data-view="results">Results</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-live" class="view active">
+      <form id="live-form" class="controls">
+        <label>Model <select name="model"></select></label>
+        <label>Task <select name="family"></select></label>
+        <label>Size <select name="size"></select></label>
+        <label>Injected faults <select name="fault"></select></label>
+        <button type="submit" id="live-start" class="primary">Start run</button>
+        <button type="button" id="live-stop" disabled>Stop</button>
+      </form>
+    </section>
+
+    <section id="view-replay" class="view">
+      <div class="controls">
+        <label>Experiment <select id="replay-experiment"></select></label>
+        <label>Model <select id="replay-model"></select></label>
+        <label>Task <select id="replay-family"></select></label>
+        <label>Speed
+          <select id="replay-speed">
+            <option value="1">1x</option>
+            <option value="4" selected>4x</option>
+            <option value="16">16x</option>
+          </select>
+        </label>
+        <button type="button" id="replay-pause" disabled>Pause</button>
+      </div>
+      <div class="runs-wrap"><table id="replay-runs" class="runs"></table></div>
+    </section>
+
+    <section id="theater" class="theater">
+      <div class="run-head">
+        <h1 id="run-title">Choose a model and a task, then start a run</h1>
+        <p id="run-subtitle">The model gets only a short task description and a few tools. The page shows the hidden
+          state it changes, every call it makes and the same task solved by the reference algorithm.</p>
+      </div>
+      <div class="counters">
+        <div class="counter"><span class="label">Model requests</span><span class="value" id="c-requests">0</span></div>
+        <div class="counter"><span class="label">Tool calls</span><span class="value" id="c-calls">0</span></div>
+        <div class="counter"><span class="label">Errors / recovered</span><span class="value" id="c-errors">0 / 0</span></div>
+        <div class="counter"><span class="label">Tokens in / out</span><span class="value" id="c-tokens">0 / 0</span></div>
+        <div class="counter"><span class="label" id="c-time-label">Time</span><span class="value" id="c-time">0.0 s</span></div>
+      </div>
+      <div class="budget">
+        <div class="budget-track">
+          <div class="budget-fill" id="budget-fill"></div>
+          <div class="budget-ref" id="budget-ref"></div>
+        </div>
+        <div class="budget-legend" id="budget-legend">Calls of the model against the reference algorithm and the call budget</div>
+      </div>
+      <div class="arena">
+        <div class="lanes">
+          <div class="lane">
+            <div class="lane-head"><span>Hidden state, changed only by the model's tool calls</span><span id="lane-note" class="note"></span></div>
+            <div class="stage-wrap">
+              <div class="stage" id="stage-model"></div>
+              <div class="flash" id="flash"></div>
+            </div>
+          </div>
+          <div class="lane">
+            <div class="lane-head"><span>Reference algorithm, call for call</span><span id="ref-note" class="note"></span></div>
+            <div class="stage-wrap"><div class="stage small" id="stage-ref"></div></div>
+          </div>
+        </div>
+        <aside class="stream">
+          <div class="lane-head"><span>Tool calls of the model</span><span id="stream-note" class="note"></span></div>
+          <ol id="stream"></ol>
+        </aside>
+      </div>
+      <div class="banner" id="banner" hidden></div>
+    </section>
+
+    <section id="view-results" class="view">
+      <div class="controls"><label>Experiment <select id="results-experiment"></select></label></div>
+      <div id="results-body"></div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

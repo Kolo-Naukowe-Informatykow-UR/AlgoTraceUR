@@ -1,0 +1,27 @@
+# build output
+bin/
+obj/
+artifacts/
+*.nupkg
+TestResults/
+
+# ide and os files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
+
+# secrets and local settings
+.env
+.env.*
+*.secret
+*.secrets.json
+appsettings.*.local.json
+launchSettings.json
+
+# office lock files
+~$*
