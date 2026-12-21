@@ -21,12 +21,17 @@ otwarta.
 C# / .NET 10 (`net10.0`), biblioteka `AlgoTrace.Adapters`. Każdy adapter to `IChatClient` z `Microsoft.Extensions.AI`
 **bez** `UseFunctionInvocation`: zwraca żądane wywołania, a wykonuje je środowisko. Główne biblioteki:
 
-- oficjalne SDK `OpenAI`, `Anthropic` i `Google.GenAI`; Mistral i Ollama przez klienta `OpenAI` z własnym adresem
+- oficjalne SDK `OpenAI`, `Anthropic` i `Google.GenAI`; Groq i Mistral przez klienta `OpenAI` z własnym adresem
   bazowym;
-- `Microsoft.Extensions.Http.Resilience`: własne ponawianie z przerwą (ponawianie w SDK wyłączone, żeby każda próba
-  trafiła do zapisu); surowe HTTP zapisuje własny handler `HttpClient`.
+- Ollama przez własne API `POST /api/chat` (`HttpClient` i `System.Text.Json`), bo protokół ustawia okno kontekstu
+  w żądaniu, a API zgodne z OpenAI (`/v1`) go nie przyjmuje;
+- ponawianie we własnej pętli adaptera (w SDK wyłączone, żeby każda próba trafiła do zapisu); surowe HTTP zapisuje
+  własny handler `HttpClient`.
 
-Decyzja, wersje i odrzucone opcje: [0001 Stos technologiczny modułów](../../docs/decisions/0001-stos-technologiczny.md).
+Decyzja, wersje i odrzucone opcje: [0001 Stos technologiczny modułów](../../docs/decisions/0001-stos-technologiczny.md);
+proponowana poprawka, która czeka na zespół:
+[0004](../../docs/decisions/0004-stos-technologiczny-poprawiony.md). O Ollamie i ponawianiu ten plik idzie za
+[protokołem](../../docs/protocol/run-settings.md), tak jak specyfikacja.
 
 ## Budowanie i uruchamianie
 
@@ -41,11 +46,11 @@ Testy (`tests/dotnet/AlgoTrace.Adapters.Tests/`) używają fałszywego `IChatCli
 bez płatnych API. Klucze API tylko w zmiennych środowiskowych (np. `OPENAI_API_KEY`) albo w `dotnet user-secrets`;
 konfiguracja eksperymentu podaje tylko nazwę zmiennej.
 
-Model lokalny działa w Ollamie (aplikacja albo `ollama serve`), adres `http://localhost:11434/v1`:
+Model lokalny działa w Ollamie (aplikacja albo `ollama serve`), adres `http://localhost:11434`:
 
 ```
 ollama pull <tag modelu>
 ```
 
-Domyślne okno 4096 tokenów nie da się zmienić przez `/v1`, więc przed startem serwera ustaw zmienną
-`OLLAMA_CONTEXT_LENGTH` (co najmniej 20480) albo `num_ctx` w Modelfile.
+Okna kontekstu nie ustawia się na serwerze: adapter wysyła `options.num_ctx` w każdym żądaniu, z wartością
+z konfiguracji (20480 według [run-settings.md](../../docs/protocol/run-settings.md)).

@@ -27,7 +27,8 @@ strategię. Projekt składa się z sześciu programów:
 3. [docs/project/overview.md](docs/project/overview.md): projekt badania (metoda, miary, modele, koszt) i
    [docs/project/work-plan.md](docs/project/work-plan.md): kolejność programów, zależności, kryteria „gotowe”.
 4. [docs/decisions/0001-stos-technologiczny.md](docs/decisions/0001-stos-technologiczny.md): języki, biblioteki,
-   układ repozytorium; [0002](docs/decisions/0002-licencje.md): licencje.
+   układ repozytorium; [0002](docs/decisions/0002-licencje.md): licencje. Poprawiona wersja 0001,
+   [0004](docs/decisions/0004-stos-technologiczny-poprawiony.md), jest proponowana i czeka na zespół.
 5. [schemas/README.md](schemas/README.md): kontrakt danych v2, jedyne połączenie programów.
 6. `docs/specs/<program>.md`: specyfikacja programu, nad którym pracujesz (indeks w [docs/README.md](docs/README.md)),
    i otwarte sprawy jego interfejsów w [docs/project/open-questions.md](docs/project/open-questions.md).

@@ -315,11 +315,13 @@ usunięciu `ts`, `latency_ms`, `duration_ms`.
   `tools.names` i `tool_set` pozwalają analizatorowi zmapować je na nazwy główne; `executed_by_tool` po nazwach
   wywołanych.
 - **Ollama a kilka wywołań.** Decyzja 0001 mówi, że adapter Ollamy wykonuje pierwsze wywołanie i oznacza resztę;
-  protokół ([prompts.md](../protocol/prompts.md) §2) każe wykonywać wszystkie po kolei. Specyfikacja idzie za protokołem.
+  protokół ([prompts.md](../protocol/prompts.md) §2) każe wykonywać wszystkie po kolei. Specyfikacja idzie za protokołem;
+  tak samo proponowana decyzja [0004](../decisions/0004-stos-technologiczny-poprawiony.md).
 - **Kolejność szczegółów `illegal_move`.** Protokół nie rozstrzyga. Propozycja: `same_peg`, potem `empty_peg`, potem
   `larger_on_smaller`.
 - **„Tylko `IChatClient`” w decyzji 0001.** Propozycja: dotyczy połączenia środowiska z adapterami; seria może
-  wołać publiczne API środowiska (`RunLoop`, `RunSpec`) i fabrykę adapterów, bo sama je składa.
+  wołać publiczne API środowiska (`RunLoop`, `RunSpec`) i fabrykę adapterów, bo sama je składa. Zapisuje to
+  proponowana decyzja 0004.
 - **`superseded_by`.** Propozycja: seria podaje `RetryRunId`, gdy po `api_error` wykona próbę następną (nie przy
   `provider_funds` ani po ostatniej dozwolonej próbie); środowisko wpisuje go do `run_end`.
 - **Czas przebiegu** sprawdzany tylko po turze: jedno zapytanie trwa najwyżej `request_timeout_s` razy liczba prób,
