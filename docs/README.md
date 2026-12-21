@@ -15,7 +15,7 @@ Dokumentacja projektu, która nie jest kodem ani tekstem badania. Zasady pracy i
 | [knowledge/paper-and-conferences.md](knowledge/paper-and-conferences.md) | budowa tekstu badania, wymagania konferencji, wybrana konferencja i zapas |
 | [protocol/](protocol/README.md) | protokół eksperymentu i plan analizy wyników, ustalone przed zbieraniem danych |
 | [decisions/](decisions/README.md) | zapisy decyzji projektu (jedna decyzja na plik) |
-| [meetings/](meetings/README.md) | notatki ze spotkań zespołu (pierwsze: [20.11.2026](meetings/2026-11-20-pierwsze-spotkanie.md)) i kopie raportów co 2 tygodnie |
+| [meetings/](meetings/README.md) | notatki ze spotkań zespołu (od [pierwszego spotkania](meetings/pierwsze-spotkanie.md)) i kopie raportów co 2 tygodnie |
 
 ## Specyfikacje programów
 

@@ -38,8 +38,9 @@ strategię. Projekt składa się z sześciu programów:
 
 Przy tekście badania zamiast kroków 5-8: [paper/README.md](paper/README.md),
 [docs/knowledge/paper-and-conferences.md](docs/knowledge/paper-and-conferences.md) (budowa tekstu, konferencja)
-i [docs/knowledge/literature.md](docs/knowledge/literature.md) (prace powiązane). Terminy:
-[docs/project/timeline.md](docs/project/timeline.md).
+i [docs/knowledge/literature.md](docs/knowledge/literature.md) (prace powiązane). Przy prototypie środowiska
+zamiast kroku 8: [prototype/README.md](prototype/README.md) i decyzja
+[0003](docs/decisions/0003-prototyp-srodowiska.md). Terminy: [docs/project/timeline.md](docs/project/timeline.md).
 
 ## Praca z kartą z urwisa
 
@@ -96,9 +97,12 @@ podzadania karty to jej kroki. Karta i repozytorium wystarczą do pracy, bez inn
   przeglądzie.
 - **Język.** Dokumentacja w repozytorium po polsku. Kod, identyfikatory, komentarze w kodzie, nazwy plików danych
   i teksty dla modeli po angielsku. Pliki tekstowe w UTF-8 z końcami linii LF.
-- **Środowisko bazowe** powstaje jako osobny projekt zaliczeniowy lidera i trafia do `src/environment/` po jego
-  oddaniu (po 23.12.2026). Do tego czasu nikt nie pisze kodu w `src/environment/`; adaptery, seria i analizator
-  pracują na atrapie zgodnej z kontraktem (zapisy przebiegu z `schemas/examples/` i z `data/synthetic/`).
+- **Prototyp środowiska** w [prototype/](prototype/README.md) to stanowisko testowe: na nim sprawdza się kontrakt
+  danych (`schemas/` v2) i umowę dostawców przed kodem w `src/` (decyzja
+  [0003](docs/decisions/0003-prototyp-srodowiska.md)). Ma własne rozwiązanie .NET, polecenia i testy w swoim
+  `README.md`; przebiegi prototypu nie są danymi badania. Kod w `src/environment/` prowadzi lider, gdy zespół ustali,
+  co przechodzi do niego z prototypu (0003); do tego czasu adaptery, seria i analizator pracują na atrapie zgodnej z
+  kontraktem (zapisy przebiegu z `schemas/examples/` i z `data/synthetic/`).
 
 ## Czego agent nie robi sam
 
@@ -110,7 +114,7 @@ Zapytaj człowieka, zanim:
 - uruchomisz cokolwiek, co woła płatne API albo serię przebiegów (koszt; budżet ustala konfiguracja i człowiek);
 - zmienisz albo usuniesz pliki w `data/` lub konfiguracje użyte w badaniu w `experiments/`;
 - dodasz zależność spoza decyzji 0001 albo zmienisz wersję .NET, Pythona lub pliku blokady;
-- napiszesz kod w `src/environment/` przed przejęciem środowiska bazowego.
+- napiszesz kod w `src/environment/`, zanim zespół ustali, co przechodzi do niego z prototypu (decyzja 0003).
 
 Gdy specyfikacja czegoś nie rozstrzyga, nie zgaduj w ciszy: wybierz najprostsze rozwiązanie zgodne z kontraktem,
 opisz je w PR i oznacz jako „do ustalenia”.
@@ -121,5 +125,6 @@ Nazwy pól, zdarzeń i wartości: wygrywa `schemas/` (v2). Zachowanie, teksty, u
 `docs/protocol/`. Potem `docs/decisions/`, potem `docs/specs/`, na końcu `src/*/README.md`. Sprzeczność zgłoś w PR
 albo w zgłoszeniu (issue), zamiast wybierać po cichu.
 
-W protokole i w `schemas/` zdarzają się numery zadań i krótkie kody decyzji (litera z numerem, czasem z literą
-wariantu): to odnośniki do wewnętrznego planu prac lidera. Treść potrzebna do pracy jest w repozytorium, więc je pomijaj i nie dodawaj nowych.
+Krótkie kody w dokumentacji mają definicję w repozytorium: decyzje protokołu `D01`-`D09` w tabeli
+[docs/protocol/README.md](docs/protocol/README.md), grupy pilotażu, hipotezy i przypadki testowe w pliku, który ich
+używa. Nowy kod dodawaj tylko razem z jego definicją.

@@ -145,7 +145,7 @@ rozumowania na model; temperatury nie ustawiamy.
 | `openai/gpt-oss-120b` | Groq | niski poziom |
 | `qwen3:8b` | Ollama, lokalnie | wyłączone |
 
-Skład wybrano w listopadzie 2026 i **może się zmienić** (np. wycofanie modelu przez dostawcę); obowiązuje to, co
+Skład wybrano przy planowaniu badania i **może się zmienić** (np. wycofanie modelu przez dostawcę); obowiązuje to, co
 mówi [run-settings.md](../protocol/run-settings.md). Pilotaż używa tylko `gemini-4-hydrogen` (plan darmowy),
 `openai/gpt-oss-120b` (plan darmowy) i `qwen3:8b`; modele Anthropic i OpenAI wchodzą dopiero do pełnego badania, gdy
 powstaną konta płatne.
@@ -157,7 +157,8 @@ Przykład: przebieg 200 kroków to około 1,7 mln tokenów wejścia. Dlatego **c
 rozmowy musi być stały, a adaptery nie mogą go zmieniać między krokami. Z cache koszt modeli z rozumowaniem to w
 większości tokeny wyjścia (rozumowanie), więc budżet zależy bardziej od ich liczby na krok niż od cen wejścia.
 
-Rząd wielkości według [design.md](../protocol/design.md) §5 (koszt umowny po cennikach płatnych z 19.11.2026):
+Rząd wielkości według [design.md](../protocol/design.md) §5 (koszt umowny według cenników płatnych przyjętych w
+protokole; aktualne ceny dostawców mogą być inne):
 
 - jeden przebieg: od ułamka centa (`claude-haiku-5-5`, `gpt-6-luna`) po około 5 USD w najgorszym przypadku
   (`gemini-4-hydrogen`, sortowanie N = 20);
@@ -166,9 +167,10 @@ Rząd wielkości według [design.md](../protocol/design.md) §5 (koszt umowny po
 - pilotaż: modele na planach darmowych i lokalnie, więc rzeczywiście 0 USD, ale limity dzienne mogą rozciągnąć go w czasie.
 
 Liczby opierają się na założeniach (80 tokenów na krok, 540 tokenów wyjścia z rozumowaniem), które pilotaż zastępuje
-pomiarem. **Kto pilnuje:** budżet serii ustala człowiek (właściciel) w konfiguracji; program `src/runner/` ma strażnika
-([run-settings.md](../protocol/run-settings.md) §7), który nie startuje przebiegu przy przekroczeniu budżetu i kończy
-go z `cost_limit`. Agent kodujący nie uruchamia niczego, co woła płatne API, bez zgody człowieka ([AGENTS.md](../../AGENTS.md)).
+pomiarem. **Kto pilnuje:** budżet serii ustala człowiek (lider projektu) w konfiguracji; program `src/runner/` ma
+strażnika ([run-settings.md](../protocol/run-settings.md) §7), który nie startuje przebiegu przy przekroczeniu budżetu i
+kończy go z `cost_limit`. Agent kodujący nie uruchamia niczego, co woła płatne API, bez zgody człowieka
+([AGENTS.md](../../AGENTS.md)).
 
 ## 8. Przepływ danych
 
@@ -197,9 +199,10 @@ zestawia je z zapisem, a analiza wyników bierze etykiety, miary i wiersze wynik
 
 Programy łączą się **tylko plikami** zgodnymi ze `schemas/*.v2.schema.json`, a programy .NET dodatkowo interfejsem
 `IChatClient` ([0001-stos-technologiczny.md](../decisions/0001-stos-technologiczny.md)). Dlatego część w C# (środowisko,
-adaptery, seria) i część w Pythonie (wzorce, analizator, analiza) mogą powstawać niezależnie. Środowisko bazowe
-(piaskownica, pętla, błędy) powstaje jako projekt zaliczeniowy lidera i trafia do `src/environment/` po jego oddaniu
-(po 23.12.2026); do tego czasu pozostałe programy pracują na atrapie, czyli przykładach z `schemas/examples/`.
+adaptery, seria) i część w Pythonie (wzorce, analizator, analiza) mogą powstawać niezależnie. Piaskownica,
+pętla i wstrzykiwanie błędów działają już w prototypie środowiska (`prototype/`), na którym sprawdza się kontrakt
+danych i umowę dostawców przed kodem w `src/environment/` ([0003](../decisions/0003-prototyp-srodowiska.md)); do
+tego czasu pozostałe programy pracują na atrapie, czyli przykładach z `schemas/examples/`.
 Lista schematów i przykładów: [schemas/README.md](../../schemas/README.md).
 
 ## 9. Gdzie dalej

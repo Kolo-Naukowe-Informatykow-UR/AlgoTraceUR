@@ -1,10 +1,10 @@
 # Otwarte pytania o interfejsy
 
-Stan z 20.11.2026. Przy pisaniu specyfikacji programów wyszło jedenaście miejsc, w których protokół
+Przy pisaniu specyfikacji programów wyszło jedenaście miejsc, w których protokół
 (`docs/protocol/`), kontrakt danych (`schemas/` v2 z przykładami i `check_examples.py`) i
 [decyzja 0001](../decisions/0001-stos-technologiczny.md) mówią co innego. Specyfikacje idą za protokołem i opisują
 każdą sprawę w swojej sekcji 10 „Do ustalenia”. Poprawka w `schemas/`, protokole albo decyzjach wymaga decyzji
-zespołu (np. na pierwszym spotkaniu); po decyzji zmień plik źródłowy, usuń wiersz stąd i z sekcji 10 specyfikacji.
+zespołu (np. na spotkaniu); po decyzji zmień plik źródłowy, usuń wiersz stąd i z sekcji 10 specyfikacji.
 
 | Nr | Sprawa | Protokół | Kontrakt albo decyzja | Propozycja | Specyfikacja |
 |---|---|---|---|---|---|

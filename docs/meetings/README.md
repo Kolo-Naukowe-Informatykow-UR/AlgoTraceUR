@@ -1,7 +1,7 @@
 # docs/meetings
 
-Notatki ze spotkań zespołu i kopie raportów co 2 tygodnie: jeden plik na spotkanie albo raport, nazwa
-`RRRR-MM-DD-krotki-opis.md` (np. `2026-12-03-pierwsze-spotkanie.md`).
+Notatki ze spotkań zespołu i kopie raportów co 2 tygodnie: jeden plik na spotkanie albo raport, opisowa
+nazwa bez daty (np. [pierwsze-spotkanie.md](pierwsze-spotkanie.md), `drugie-spotkanie.md`, `spotkanie-pilotaz.md`).
 
 Notatka ze spotkania: kto był (role), co ustaliliśmy, kto co robi do kiedy, otwarte sprawy.
 

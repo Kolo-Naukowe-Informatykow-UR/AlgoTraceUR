@@ -47,6 +47,7 @@ każdy moduł może powstać w innym języku.
 | `src/references/` | algorytmy wzorcowe z zapisem kroków i generator syntetycznych przebiegów |
 | `src/analyzer/` | analizator przebiegów: cechy, miary, odległość od wzorców, klasyfikacja strategii |
 | `src/analysis/` | analiza wyników: statystyka, tabele i wykresy do tekstu badania |
+| `prototype/` | prototyp środowiska w C#: stanowisko testowe kontraktu danych i dostawców przed kodem w `src/` (decyzja 0003) |
 | `tests/` | testy modułów i danych testowych |
 | `experiments/` | zapisane konfiguracje eksperymentów (pilotaż, pełne badanie) |
 | `data/` | dane: syntetyczne przebiegi, zapisy przebiegów modeli, wyniki |
@@ -56,19 +57,17 @@ Każdy folder ma własne `README.md` z opisem, co do niego należy.
 
 Dla zespołu i agentów kodujących: zasady pracy, kolejność czytania i praca z kartą z urwisa w [AGENTS.md](AGENTS.md), przegląd projektu, plan prac i specyfikacje programów w [docs/README.md](docs/README.md).
 
-## Stan
-
-20.11.2026: projekt gotowy do pisania kodu; kodu programów jeszcze nie ma. Pierwsze spotkanie zespołu odbyło się
-20.11.2026 ([notatka](docs/meetings/2026-11-20-pierwsze-spotkanie.md)); zadania zespołu są w projekcie AlgoTraceUR
-(klucz `ALGO`) w urwisie koła.
+## Stan prac
 
 - Gotowe: projekt badania i zestaw modeli ([docs/project/overview.md](docs/project/overview.md)), plan prac
   ([docs/project/work-plan.md](docs/project/work-plan.md)), stos technologiczny i licencje przyjęte przez zespół
   ([docs/decisions/](docs/decisions/README.md)), protokół eksperymentu w wersji „przed pilotażem”
   ([docs/protocol/](docs/protocol/README.md)), kontrakt danych v2 ([schemas/](schemas/README.md)), specyfikacje
-  sześciu programów ([docs/README.md](docs/README.md)), szablon tekstu badania w LaTeX ([paper/](paper/README.md)).
-- Następne: algorytmy wzorcowe (`src/references/`), początek analizatora i adapterów; środowisko bazowe trafia do
-  `src/environment/` po przejęciu (plan prac, sekcja 4).
+  sześciu programów ([docs/README.md](docs/README.md)), szablon tekstu badania w LaTeX ([paper/](paper/README.md)),
+  prototyp środowiska ([prototype/](prototype/README.md)).
+- W toku: programy w `src/` według planu prac i harmonogramu
+  ([docs/project/timeline.md](docs/project/timeline.md)); zadania zespołu są kartami projektu AlgoTraceUR (klucz
+  `ALGO`) w urwisie koła, ustalenia spotkań w [docs/meetings/](docs/meetings/README.md).
 - Otwarte: sprawy interfejsów do rozstrzygnięcia przez zespół
   ([docs/project/open-questions.md](docs/project/open-questions.md)).
 

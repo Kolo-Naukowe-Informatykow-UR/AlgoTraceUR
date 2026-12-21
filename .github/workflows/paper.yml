@@ -1,6 +1,6 @@
 # Builds the research paper (paper/) into a PDF with latexmk and biber in a full TeX Live container.
 # The PDF is the artifact "paper-pdf"; on failure the artifact also holds main.log and main.blg.
-# Action versions as in the README of xu-cheng/latex-action (checked 2026-11-19).
+# Action versions as in the README of xu-cheng/latex-action.
 name: paper
 
 on:

@@ -16,8 +16,9 @@ projektu badawczego (metoda, miary, modele, koszt) jest w [overview.md](overview
 - **Protokół i schematy są ustalone.** Programy ich nie zmieniają; zmiana wymaga decyzji zespołu (AGENTS.md, sekcja
   „Czego agent nie robi sam”).
 - **Testy bez płatnych API.** Modele zastępuje fałszywy `IChatClient` albo atrapa HTTP.
-- **Środowisko bazowe** powstaje jako osobny projekt zaliczeniowy lidera i trafia do `src/environment/` po jego oddaniu
-  (po 23.12.2026). Do tego czasu nikt nie pisze kodu w tym folderze (sekcja 4).
+- **Prototyp środowiska** w `prototype/` to stanowisko testowe kontraktu danych i umowy dostawców
+  ([0003](../decisions/0003-prototyp-srodowiska.md)). Kod w `src/environment/` prowadzi lider, gdy zespół ustali, co
+  przechodzi do niego z prototypu; do tego czasu nikt inny nie pisze kodu w tym folderze (sekcja 4).
 
 ## 2. Kolejność i zależności
 
@@ -32,7 +33,7 @@ flowchart LR
     VAL["Walidacja analizatora<br/>(próg z protokołu)"]
     ANH["analyzer<br/>Hanoi i wyszukiwanie"]
     ADA["adapters<br/>dostawcy + model lokalny"]
-    ENV["environment<br/>(po przejęciu środowiska bazowego)"]
+    ENV["environment<br/>(po sprawdzeniu na prototypie)"]
     RUN["runner<br/>seria przebiegów"]
     PIL["Pilotaż<br/>experiments/pilot"]
     FULL["Pełne badanie<br/>experiments/study"]
@@ -79,15 +80,16 @@ Wszystkie polecenia uruchamia się z katalogu głównego repozytorium. Zawsze ob
 | Walidacja analizatora | raport: co najmniej 6 algorytmów z wariantami, przebiegi czyste i z zakłóceniami, kilka N, macierz pomyłek, opis pomyłek | analyzer (sortowanie), `data/synthetic/` | tylko dane syntetyczne | raport w repozytorium (`docs/`), dolna granica 95% przedziału Wilsona trafności co najmniej 0,95 ([classification-rules.md](../protocol/classification-rules.md) §11), skrypt powtarzający pomiar jednym poleceniem, próg i parametry zapisane w protokole (przez decyzję zespołu) |
 | `src/analyzer/` (Hanoi i wyszukiwanie) | odchylenie od optimum, ruchy niedozwolone i powroty; ciąg indeksów `read` i liczba odczytów wobec granicy | `references/`, metoda w protokole | przebiegi wzorców Hanoi i wyszukiwania z `references/` | testy na przebiegach wzorcowych obu rodzin zielone; etykiety zgodne z `schemas/` (`optimal`, `optimal_detours`, `other`, `failed`; `known`, `ambiguous`, `other`, `too_short`, `failed`) |
 | `src/adapters/` | dostawcy zestawu A ([run-settings.md](../protocol/run-settings.md) §2: Anthropic, OpenAI, Gemini, Groq) i model lokalny w Ollamie za `IChatClient`, bez `UseFunctionInvocation`, ten sam opis narzędzi i prompt, ponowienie z przerwą | kontrakt danych, decyzja 0001 | fałszywy `IChatClient`, atrapa HTTP (`WireMock.Net`) | `dotnet test` dla `tests/dotnet/AlgoTrace.Adapters.Tests/` zielone bez sieci; tokeny, wersja modelu, czas i błędy API trafiają do zapisu; klucz tylko ze zmiennej środowiskowej; różnice między dostawcami opisane w `docs/`; jedno ręczne wywołanie każdego adaptera przez człowieka (z jego kluczem) |
-| `src/environment/` | generator zadań z ziarnem, piaskownica z ukrytym stanem, pętla tool callingu, zapis przebiegu | przejęcie środowiska bazowego (po 23.12.2026), kontrakt | - | `tests/dotnet/AlgoTrace.Environment.Tests/` zielone; 3 rodziny zadań sprawdzają stan końcowy; ten sam generator i ziarno dają te same instancje; zapis przebiegu przechodzi walidację `JsonSchema.Net` |
+| `src/environment/` | generator zadań z ziarnem, piaskownica z ukrytym stanem, pętla tool callingu, zapis przebiegu | kontrakt, prototyp środowiska (co przechodzi do `src/`, ustala zespół: 0003) | - | `tests/dotnet/AlgoTrace.Environment.Tests/` zielone; 3 rodziny zadań sprawdzają stan końcowy; ten sam generator i ziarno dają te same instancje; zapis przebiegu przechodzi walidację `JsonSchema.Net` |
 | `src/runner/` | czytanie konfiguracji, seria w tle, wznawianie bez powtarzania gotowych przebiegów, limit kosztu, zapis przebiegów i wierszy CSV | `adapters/`, `environment/` | konfiguracje z `schemas/examples/`, atrapa środowiska, fałszywy `IChatClient` | `tests/dotnet/AlgoTrace.Runner.Tests/` zielone; konfiguracja z kluczem jest odrzucana; po przerwaniu i wznowieniu seria nie dubluje `run_id`; seria staje po przekroczeniu budżetu; `dotnet run --project src/runner -- experiments/<konfiguracja>` daje pliki zgodne ze schematami |
 | Pilotaż | konfiguracje w `experiments/pilot/`, 277 przebiegów na 3 modelach (plany darmowe i model lokalny), grupy i reguły rozstrzygnięcia z [design.md](../protocol/design.md) §6 | `runner/`, `environment/`, `adapters/`, protokół | - | zapisy w `data/runs/`, wiersze w `data/results/`, wszystkie przechodzą walidację schematem; kosztorys pełnego badania z pomiaru (wywołania i tokeny na przebieg); poprawki protokołu i lista problemów środowiska i adapterów zapisane w PR |
-| Pełne badanie | konfiguracje w `experiments/study/`: seria główna 7 modeli x 3 zadania x 3 rozmiary x 10 powtórzeń = 630 przebiegów i warunek z błędami 280 przebiegów ([design.md](../protocol/design.md) §1-2; minimum z karty projektu: 500) | pilotaż, walidacja analizatora, budżet potwierdzony przez człowieka | - | co najmniej 500 zapisanych przebiegów w `data/runs/` z wersją modelu i datą, wiersze w `data/results/`, koszt w budżecie, dziennik problemów, konfiguracji użytej w badaniu się nie zmienia |
+| Pełne badanie | konfiguracje w `experiments/study/`: seria główna 7 modeli x 3 zadania x 3 rozmiary x 10 powtórzeń = 630 przebiegów i warunek z błędami 280 przebiegów ([design.md](../protocol/design.md) §1-2; minimum z założeń projektu: 500) | pilotaż, walidacja analizatora, budżet potwierdzony przez człowieka | - | co najmniej 500 zapisanych przebiegów w `data/runs/` z wersją modelu i datą, wiersze w `data/results/`, koszt w budżecie, dziennik problemów, konfiguracji użytej w badaniu się nie zmienia |
 | `src/analysis/` | skuteczność z przedziałami ufności, rozkład algorytmów, deklaracja a wykonanie, efektywność, zmiana strategii z N i po błędzie, tabele i wykresy | wyniki badania, analyzer (wszystkie rodziny), [analysis-plan.md](../protocol/analysis-plan.md) | dane z pilotażu i syntetyczne | `uv run --locked pytest tests/python/analysis` zielone; jedno polecenie odtwarza wszystkie tabele i wykresy do `paper/figures/`; co najmniej 90% udanych przebiegów sortowania ma strategię przypisaną według jawnych reguł; przypadki „nowa strategia” przejrzane ręcznie i opisane |
 
-## 4. Praca przed przejęciem środowiska bazowego
+## 4. Praca przed kodem środowiska
 
-Do oddania środowiska bazowego `src/environment/` jest puste i nikt go nie dotyka. Zespół pracuje na atrapach, które
+Dopóki zespół nie ustali, co przechodzi z prototypu do `src/environment/` (0003), ten folder jest pusty i nikt go nie
+dotyka. Zespół pracuje na atrapach, które
 trzymają się kontraktu danych:
 
 - **Przykłady z `schemas/examples/`** to gotowe wejścia: `run.bubble-sort-n5.jsonl` (19 kroków), `run.api-error-n3.jsonl`
@@ -101,11 +103,11 @@ trzymają się kontraktu danych:
 - **Fałszywy `IChatClient`** (odpowiedzi z listy, w tym wywołania narzędzi, błędy API, brak wywołania w turze) pozwala
   testować `adapters/` i `runner/` bez środowiska i bez sieci. Atrapa środowiska w testach `runner/` zwraca z góry
   przygotowane zapisy przebiegu zgodne ze schematem.
-- **Czego nie robić:** nie pisać zastępczego środowiska w `src/environment/`, nie kopiować do repozytorium kodu
-  środowiska spoza niego, nie zmieniać schematów, żeby pasowały do atrapy. Gdy atrapa czegoś nie pokrywa, zgłoś to w PR
-  jako „do ustalenia”.
-- **Po przejęciu:** atrapa zostaje w testach jednostkowych, a w `runner/` dochodzi test całego łańcucha (środowisko z
-  fałszywym `IChatClient`, bez płatnych API).
+- **Czego nie robić:** nie pisać zastępczego środowiska w `src/environment/`, nie kopiować do `src/environment/` kodu z
+  `prototype/` ani spoza repozytorium bez ustalenia zespołu, nie zmieniać schematów, żeby pasowały do atrapy. Gdy atrapa
+  czegoś nie pokrywa, zgłoś to w PR jako „do ustalenia”.
+- **Gdy środowisko jest w `src/environment/`:** atrapa zostaje w testach jednostkowych, a w `runner/` dochodzi test
+  całego łańcucha (środowisko z fałszywym `IChatClient`, bez płatnych API).
 
 ## 5. Etapy badania
 
@@ -113,7 +115,7 @@ Terminy są orientacyjne, liczone w miesiącach; dokładne daty ustala zespół 
 
 | Okres | Etap | Co ma być skończone na końcu etapu |
 |---|---|---|
-| Listopad-grudzień 2026 | Start i fundamenty | kontrakt danych i stos technologiczny (gotowe w repozytorium), `references/`, początek `analyzer/` i `adapters/`; lider oddaje środowisko bazowe po 23.12.2026 |
+| Listopad-grudzień 2026 | Start i fundamenty | kontrakt danych i stos technologiczny (gotowe w repozytorium), `references/`, początek `analyzer/` i `adapters/`; prototyp środowiska w `prototype/` jako stanowisko testowe kontraktu i dostawców |
 | Styczeń 2027 | Kod do pierwszego kamienia milowego | `src/environment/` w repozytorium, analizator sortowania, **walidacja analizatora z trafnością co najmniej 95%**, adaptery; środowisko z 3 rodzinami zadań |
 | Luty-marzec 2027 | Seria i pilotaż | `runner/` na prawdziwym środowisku, analizator Hanoi i wyszukiwania, **pilotaż** z kosztorysem z pomiaru i poprawkami protokołu |
 | Kwiecień-maj 2027 | Pełne badanie | konfiguracje `experiments/study/`, przebiegi w krótkim oknie (ciche aktualizacje modeli), **co najmniej 500 przebiegów**, skrypty analizy sprawdzone na pilotażu |

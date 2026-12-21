@@ -1,27 +1,28 @@
 # Oś czasu projektu
 
 Harmonogram AlgoTrace od 20.11.2026 do 30.07.2027: sześć etapów, terminy KPI z terminami wewnętrznymi i buforami,
-piątki raportów oraz kalendarz akademicki UR 2026/2027 jako okresy niższej aktywności. Stan: 20.11.2026. Kolejność
+piątki raportów oraz kalendarz akademicki UR 2026/2027 jako okresy niższej aktywności. Kolejność
 programów i kryteria „gotowe” podaje [work-plan.md](work-plan.md) i on wygrywa, gdy plik się z nim różni; bieżący stan
 prac niosą karty zespołu w urwisie (projekt AlgoTraceUR, klucz `ALGO`). Ustalenia z pierwszego spotkania:
-[notatka](../meetings/2026-11-20-pierwsze-spotkanie.md).
+[notatka](../meetings/pierwsze-spotkanie.md).
 
 ## 1. Etapy
 
-Do 23.12.2026 kod w `src/environment/` pisze tylko lider (środowisko bazowe pochodzi z projektu zaliczeniowego lidera);
-reszta zespołu pracuje na atrapach z `schemas/examples/` i na kontrakcie danych. Etapy zachodzą na siebie, bo programy
+Kod w `src/environment/` prowadzi lider, gdy zespół ustali, co przechodzi do niego z prototypu środowiska (decyzja
+[0003](../decisions/0003-prototyp-srodowiska.md)); do tego czasu reszta zespołu pracuje na atrapach z
+`schemas/examples/` i na kontrakcie danych. Etapy zachodzą na siebie, bo programy
 są niezależne (zob. [work-plan.md](work-plan.md), sekcja 2).
 
 | Etap | Daty | Cel | Główna praca | Kończy się |
 |---|---|---|---|---|
 | 1. Start i fundamenty | 20.11-18.12.2026 | zespół działa, decyzje podjęte | dostęp do repozytorium i urwisu, dzień raportu, licencje, stos, kontrakt danych, test modeli lokalnych, LaTeX, algorytmy wzorcowe | raport 18.12.2026 |
-| 2. Kod do KPI 1 | 5.12.2026-22.01.2027 | środowisko i walidacja | analizator sortowania, adaptery dostawców, rozdział 1; od 24.12 przeniesienie środowiska do repozytorium koła | walidacja analizatora 22.01.2027 |
+| 2. Kod do KPI 1 | 5.12.2026-22.01.2027 | środowisko i walidacja | analizator sortowania, adaptery dostawców, rozdział 1; kontrakt danych i umowa dostawców sprawdzone na prototypie środowiska, potem środowisko w `src/environment/` | walidacja analizatora 22.01.2027 |
 | 3. Seria i pilotaż | 23.01-19.03.2027 | seria działa na prawdziwym środowisku | uruchamianie serii, analizator wież Hanoi i wyszukiwania, pilotaż, kosztorys z pomiaru, wybór konferencji | pilotaż 19.03.2027 |
 | 4. Pełne badanie | 27.03-7.05.2027 | min. 500 przebiegów na 6 modelach | konfiguracja modeli i budżet, przebiegi w krótkim oknie (ok. 12.04-2.05) | przebiegi 7.05.2027 |
 | 5. Analiza, tekst, zbiór, referat | 20.03-11.06.2027 | wyniki gotowe do publikacji | skrypty analizy (najpierw na pilotażu), analiza wyników, pełny tekst, publiczny zbiór, zgłoszenie referatu | referat 11.06.2027 |
 | 6. Zakończenie | 19.06-30.07.2027 | projekt zamknięty w kole | prezentacja wyników na spotkaniu koła, raport końcowy | zakończenie 30.07.2027 |
 
-Punkty pośrednie: środowisko w repozytorium koła 15.01.2027, analiza wyników 21.05.2027, tekst i zbiór 4.06.2027,
+Punkty pośrednie: środowisko w `src/environment/` 15.01.2027, analiza wyników 21.05.2027, tekst i zbiór 4.06.2027,
 wybór konferencji 26.02.2027.
 
 ## 2. KPI i terminy wewnętrzne
@@ -55,8 +56,8 @@ okresach uzgadnia się z Przewodniczącym koła.
 
 | Okres | Daty | Co to znaczy dla pracy |
 |---|---|---|
-| Zajęcia zimowe | 1.10-23.12.2026 i 4-24.01.2027 | normalne tempo; lider oddaje środowisko bazowe do 23.12 |
-| Przerwa świąteczna | 24.12.2026-3.01.2027 | niższa aktywność; lider przenosi środowisko do repozytorium; dni wolne 24-26.12, 1.01 |
+| Zajęcia zimowe | 1.10-23.12.2026 i 4-24.01.2027 | normalne tempo |
+| Przerwa świąteczna | 24.12.2026-3.01.2027 | niższa aktywność; dni wolne 24-26.12, 1.01 |
 | Sesja zimowa | 25.01-7.02.2027 | niższa aktywność; KPI 1 zamknięte wcześniej; 6.01 dzień wolny |
 | Przerwa międzysemestralna | 8-14.02.2027 | niższa aktywność; seria działa w tle |
 | Sesja poprawkowa | 15-21.02.2027 | niższa aktywność; termin serii dopiero 26.02 |
@@ -66,9 +67,8 @@ okresach uzgadnia się z Przewodniczącym koła.
 | Sesja letnia | 14-27.06.2027 | niższa aktywność; referat i zbiór zamknięte przed nią |
 | Wakacje | od 28.06.2027 | niższa aktywność; obejmują zakończenie 30.07.2027 i raport końcowy |
 
-Wariant do sprawdzenia: ostatni semestr studiów inżynierskich może mieć sesję wcześniej (4-17.01.2027, poprawka
-25-31.01.2027). Gdyby obowiązywał lidera, środowisko trzeba przenieść do 3.01.2027. Listę dni wolnych sprawdzić
-w komunikatach UR.
+Ostatni semestr studiów inżynierskich może mieć sesję wcześniej (4-17.01.2027, poprawka 25-31.01.2027). Listę dni
+wolnych sprawdzić w komunikatach UR.
 
 ## 5. Jak przesunąć termin
 

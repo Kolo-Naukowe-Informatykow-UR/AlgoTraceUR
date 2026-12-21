@@ -1,9 +1,8 @@
-# Pierwsze spotkanie zespołu (20.11.2026)
+# Pierwsze spotkanie zespołu
 
-- **Kiedy:** piątek 20.11.2026, 16:00, ok. 60 minut; prowadził lider projektu.
-- **Rodzaj:** spotkanie zapoznawcze. Lider przedstawił projekt według materiałów spotkania (punkty niżej), a zespół
-  zgodził się na wszystko, co w nich było. Notatka powstała z materiałów spotkania: ustalenia to propozycje
-  z materiałów, które zespół przyjął bez zmian.
+- **Przebieg:** ok. 60 minut; prowadził lider projektu.
+- **Rodzaj:** spotkanie zapoznawcze. Lider przedstawił projekt (punkty niżej), a zespół przyjął jego propozycje bez
+  zmian (sekcja „Ustalenia”).
 - **Kto był:** lider projektu i członkowie zespołu. Role i osoby przy pierwszych kartach zostały do przydziału
   (sekcja „Kto co robi do kiedy”).
 
@@ -38,10 +37,10 @@ KPI projektu i terminy wewnętrzne:
 | Licencje | Kod (i całe repozytorium poza `data/` i `paper/`) na Apache-2.0, zbiór przebiegów na CC0 1.0, tekst badania na CC BY 4.0. Utwór wspólny: zgoda każdego autora obecnego na spotkaniu; zapis [0002](../decisions/0002-licencje.md) ma status „przyjęta”. |
 | Język tekstu | Angielski, streszczenie także po polsku; PDF z LaTeX (`latexmk`) lokalnie i w GitHub Actions. |
 | Kontrakt danych v2 | Podstawa etapu 2. Sprawy z [open-questions.md](../project/open-questions.md) rozdzielamy na osoby razem z kartami. |
-| Zasady pracy | Gałąź `<program>/<opis>` i PR, bez commitów na `main`; żadnych kluczy API w repozytorium; kod i komentarze po angielsku, dokumentacja po polsku. Do 23.12.2026 kod środowiska (`src/environment/`) pisze tylko lider, reszta pracuje na atrapie z `schemas/examples/`. |
+| Zasady pracy | Gałąź `<program>/<opis>` i PR, bez commitów na `main`; żadnych kluczy API w repozytorium; kod i komentarze po angielsku, dokumentacja po polsku. Kod środowiska (`src/environment/`) prowadzi lider, reszta pracuje na atrapie z `schemas/examples/`. |
 | Dzień raportu | Piątek co 2 tygodnie, pierwszy raport 4.12.2026, potem 18.12.2026, 1.01.2027, 15.01.2027 i dalej co 2 tygodnie. Przerwy i sesje (24.12-3.01, 25.01-21.02) to okresy obniżonej aktywności. |
 | Aktywność | Po 7 dniach bez zadań ostrzeżenie, po 14 możliwe usunięcie z zespołu; projekt zamyka się po 14 dniach bez postępu albo bez raportu. |
-| Tablica zadań | Karta = cel, „gotowe, gdy”, „zależy od” i lista kroków; karta kodu ma linię „Specyfikacja:” z plikiem w `docs/specs/`. Po spotkaniu lider przeniósł tablicę z Trello do urwisu koła (projekt AlgoTraceUR, klucz `ALGO`): listy tablicy to statusy zadań, kamienie milowe to epiki, kroki to podzadania. |
+| Tablica zadań | Karta = cel, „gotowe, gdy”, „zależy od” i lista kroków; karta kodu ma linię „Specyfikacja:” z plikiem w `docs/specs/`. Tablica zadań jest w urwisie koła (projekt AlgoTraceUR, klucz `ALGO`): listy tablicy to statusy zadań, kamienie milowe to epiki, kroki to podzadania. |
 
 ## Kto co robi do kiedy
 
@@ -67,4 +66,4 @@ Lider: plik `LICENSE`, zaproszenia do repozytorium koła i do projektu w urwisie
 
 ## Następne spotkanie
 
-Termin ustala lider (materiały spotkania go nie podają); najbliższy punkt kontrolny to pierwszy raport 4.12.2026.
+Termin ustala lider; najbliższy punkt kontrolny to pierwszy raport 4.12.2026.
