@@ -1,6 +1,6 @@
 # 0004 Stos technologiczny modułów (wersja poprawiona)
 
-- **Status:** proponowana, 21.12.2026, czeka na przyjęcie przez zespół. Zastępuje
+- **Status:** proponowana, czeka na przyjęcie przez zespół. Zastępuje
   [0001](0001-stos-technologiczny.md). Do przyjęcia obowiązuje 0001, a tam, gdzie 0001 przeczy protokołowi,
   obowiązuje [protokół](../protocol/README.md).
 - **Powód:** 0001 w kilku miejscach przeczy protokołowi (model lokalny, parametry próbkowania, ponawianie), a część
@@ -18,9 +18,8 @@
 Zapis ustala, w jakim języku powstaje każdy z sześciu modułów z `src/README.md`, jakimi bibliotekami adaptery
 rozmawiają z modelami i czym uruchamiamy model lokalny.
 
-- **Środowisko bazowe** (generator zadań, piaskownica, pętla tool callingu, zapis przebiegu) powstaje w C# / .NET jako
-  osobny projekt zaliczeniowy lidera i trafia do `src/environment/` po jego oddaniu (do 23.12.2026). Przepisanie go na
-  inny język kosztowałoby czas zespołu.
+- **Środowisko** (generator zadań, piaskownica, pętla tool callingu, zapis przebiegu) ma działający prototyp w C# /
+  .NET (`prototype/`, [0003](0003-prototyp-srodowiska.md)). Przepisanie go na inny język kosztowałoby czas zespołu.
 - **Pętla tool callingu musi być naszym kodem.** Protokół ustala zachowanie pętli co do znaku: teksty wyników i błędów,
   kolejność walidacji na surowym napisie argumentów, przypomnienie po odpowiedzi bez wywołania, pominięte wywołania po
   końcu w środku tury, błąd wstrzyknięty, brak zapytań poza protokołem. Pętla z biblioteki, która w tych punktach
@@ -45,7 +44,7 @@ rozmawiają z modelami i czym uruchamiamy model lokalny.
 | powód zakończenia | nieokreślone | z surowej odpowiedzi dostawcy | klient `Google.GenAI` zamienia błędne wywołania na `ToolCalls` |
 | dostawcy | bez Groq i bez wyboru API OpenAI | Groq przez klienta `OpenAI`; OpenAI przez Responses API | zestaw modeli A z protokołu |
 | `scikit-learn` | tylko `analyzer/` | także `analysis/` | [analysis.md](../specs/analysis.md) §9 |
-| .NET SDK | 10.0.401 | najnowsza łatka .NET 10 z dnia pierwszego kodu | 10.0.401 nie była najnowsza już 19.11.2026 |
+| .NET SDK | 10.0.401 | najnowsza łatka .NET 10 z dnia pierwszego kodu | w chwili zapisu 0001 istniała już nowsza łatka |
 | CI | `astral-sh/setup-uv@v10` | pełna wersja albo SHA | tag `v10` nie istnieje |
 | powody odrzuceń | | poprawione | sekcja „Odrzucone” |
 
@@ -63,8 +62,8 @@ rozmawiają z modelami i czym uruchamiamy model lokalny.
 
 ### Moduły
 
-Wersje to stan rejestrów z 21.12.2026. Przypinają je pliki blokady przy pierwszym kodzie każdego modułu; wtedy
-sprawdza się je ponownie.
+Wersje to najnowsze wydania w rejestrach w chwili zapisu tej decyzji. Przypinają je pliki blokady przy pierwszym kodzie
+każdego modułu; wtedy sprawdza się je ponownie.
 
 | Moduł | Język | Główne biblioteki | Budowanie |
 |---|---|---|---|
@@ -99,7 +98,7 @@ statystyczne wybiera plan analizy w `docs/protocol/`, nie ten zapis.
 
 ### Model lokalny
 
-- Ollama (najnowsza wersja 0.40.25 z 19.12.2026), `POST /api/chat` bez strumieniowania. `think`, `num_ctx`,
+- Ollama 0.40.25 (najnowsze wydanie w chwili zapisu), `POST /api/chat` bez strumieniowania. `think`, `num_ctx`,
   `num_predict` i `seed` idą w żądaniu, wartości ustala [run-settings.md](../protocol/run-settings.md) §1-2.
 - Okno trzeba wysyłać jawnie: domyślne zależy od pamięci karty graficznej (4096 tokenów, od około 24 GiB 32 768, od
   około 48 GiB 262 144), więc bez niego ten sam przebieg na dwóch komputerach miałby inne warunki.
@@ -115,7 +114,7 @@ statystyczne wybiera plan analizy w `docs/protocol/`, nie ten zapis.
 - **.NET:** `global.json` z pełną wersją SDK i `rollForward: disable`; Central Package Management
   (`Directory.Packages.props`); `packages.lock.json` (`RestorePackagesWithLockFile`), w CI
   `dotnet restore --locked-mode`. Wersja to najnowsza łatka .NET 10 z dnia, w którym powstaje pierwszy projekt .NET
-  (21.12.2026: 10.0.405).
+  (w chwili zapisu 10.0.405).
 - **Do rozstrzygnięcia przy przyjęciu: jak ściśle przypiąć SDK.**
   - Propozycja: `disable`, jak wyżej. Dokumentacja .NET zaleca to przy plikach blokady pakietów, bo pakiety dodawane
     niejawnie przez SDK zmieniają się z jego wersją. Cena: każdy instaluje dokładnie tę wersję, a nowsze SDK (na
@@ -134,10 +133,10 @@ statystyczne wybiera plan analizy w `docs/protocol/`, nie ten zapis.
 
 - **.NET:** jedno rozwiązanie `AlgoTrace.slnx` w katalogu głównym; projekty
   `src/environment/AlgoTrace.Environment.csproj` (biblioteka), `src/adapters/AlgoTrace.Adapters.csproj` (biblioteka),
-  `src/runner/AlgoTrace.Runner.csproj` (aplikacja konsolowa); testy w `tests/dotnet/AlgoTrace.<Moduł>.Tests/`;
-  w katalogu głównym `global.json`, `Directory.Build.props` i `Directory.Packages.props`. Projekty środowiska
-  przychodzą z projektu zaliczeniowego i ten układ dostosowuje się do nich przy imporcie. `prototype/` ma osobne
-  rozwiązanie ([0003](0003-prototyp-srodowiska.md)).
+  `src/runner/AlgoTrace.Runner.csproj` (aplikacja konsolowa); testy w `tests/dotnet/AlgoTrace.<Moduł>.Tests/`; w
+  katalogu głównym `global.json`, `Directory.Build.props` i `Directory.Packages.props`. Projekty środowiska mogą przyjść
+  z prototypu ([0003](0003-prototyp-srodowiska.md)) i ten układ dostosowuje się do nich przy przeniesieniu. `prototype/`
+  ma osobne rozwiązanie ([0003](0003-prototyp-srodowiska.md)).
 - **Python:** jeden workspace uv w katalogu głównym (`pyproject.toml` z `[tool.uv.workspace]`, jeden `uv.lock`,
   `.python-version`); członkowie `src/references`, `src/analyzer` i `src/analysis`, każdy z własnym `pyproject.toml`
   i pakietem `algotrace_<moduł>` (unikalne nazwy importu zamiast ogólnych, jak `analysis`); testy
@@ -153,7 +152,7 @@ Język:
 - **Wszystko w C# / .NET:** brak dojrzałych odpowiedników `statsmodels`, `scipy` i wykresów matplotlib do PDF albo
   PGF, a metody analizy są opisane z narzędziami Pythona.
 - **Wszystko w Pythonie:** SDK dostawców są tu najlepiej opisane, a seria mogłaby użyć gotowego szkieletu Inspect AI,
-  ale środowisko bazowe w C# trzeba by przepisać po 23.12.2026. Zostaje zapasem, gdyby zespół znał tylko Pythona.
+  ale prototyp środowiska w C# trzeba by przepisać. Zostaje zapasem, gdyby zespół znał tylko Pythona.
 
 Pętla i biblioteki do modeli:
 
@@ -166,8 +165,8 @@ Pętla i biblioteki do modeli:
 
   Protokół dałoby się na niej wykonać tylko obejściami, a nieznana funkcja w środku tury, która kończy przebieg
   limitem, nie ma czystego obejścia. Agent Framework dokłada warstwę agenta (instrukcje w opcjach zamiast wiadomości
-  systemowej, historia sesji), której środowisko nie potrzebuje. Prototyp używa go celowo
-  ([0003](0003-prototyp-srodowiska.md)).
+  systemowej, historia sesji), której środowisko nie potrzebuje. Prototyp ma go tylko do
+  przebudowy swojej pętli ([0003](0003-prototyp-srodowiska.md)).
 - **Semantic Kernel 1.83.0:** dla `IChatClient` ta sama pętla, w starszych konektorach własna, z innymi tekstami; jego
   następcą jest Agent Framework.
 - **LiteLLM, any-llm, aisuite, pydantic-ai:** są w Pythonie, a adaptery w .NET, i dokładają warstwę tłumaczenia między
@@ -217,7 +216,7 @@ Serwer modeli lokalnych:
 - Nie sprawdzono na żywo: `/api/chat` z narzędziami i oknem z żądania na wybranym modelu (tylko kod serwera), Groq
   i Mistral przez klienta `OpenAI` w `IChatClient`. Pierwszy adapter każdego z nich zaczyna od tej próby.
 
-Źródła sprawdzone 21.12.2026: kod Ollamy 0.40.25
+Źródła (linki do gałęzi `main` pokazują stan bieżący, nie stan z chwili zapisu): kod Ollamy 0.40.25
 ([openai.go](https://github.com/ollama/ollama/blob/v0.40.25/openai/openai.go),
 [types.go](https://github.com/ollama/ollama/blob/v0.40.25/api/types.go),
 [routes.go](https://github.com/ollama/ollama/blob/v0.40.25/server/routes.go)); pętla

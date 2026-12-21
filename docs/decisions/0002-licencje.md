@@ -1,17 +1,17 @@
 # 0002 Licencje kodu, zbioru przebiegów i tekstu badania
 
-- **Status:** przyjęta, 20.11.2026. Lider zaproponował ją przed pierwszym kodem i przed wkładem innych członków;
-  zespół zgodził się na nią na pierwszym spotkaniu 20.11.2026 ([notatka](../meetings/2026-11-20-pierwsze-spotkanie.md)).
-  Plik `LICENSE` (niezmieniony tekst Apache-2.0 z `https://www.apache.org/licenses/LICENSE-2.0.txt`) jest w katalogu
-  głównym od 20.11.2026, obok `NOTICE` i sekcji „Licencja” w `README.md`.
+- **Status:** przyjęta. Lider zaproponował ją przed pierwszym kodem i przed wkładem innych członków; zespół zgodził się
+  na nią na pierwszym spotkaniu ([notatka](../meetings/pierwsze-spotkanie.md)). Plik `LICENSE` (niezmieniony tekst
+  Apache-2.0 z `https://www.apache.org/licenses/LICENSE-2.0.txt`) jest w katalogu głównym, obok `NOTICE` i sekcji
+  „Licencja” w `README.md`.
 - **Jak ją zmienić:** nowy plik `NNNN-krotki-opis.md`, który w statusie pisze „zastępuje 0002” i podaje powód. Zmiana
   licencji części, do której wnieśli wkład inni, wymaga zgody wszystkich autorów tego wkładu (art. 9 ustawy o prawie
   autorskim), a kopie już wydane zostają na starej licencji.
 
 ## Kontekst
 
-Repozytorium ma trzy rodzaje treści o różnych potrzebach: kod (także kod środowiska bazowego, który trafi do
-`src/environment/` po 23.12.2026), zbiór przebiegów modeli, który ma być publiczny i cytowany, oraz tekst badania,
+Repozytorium ma trzy rodzaje treści o różnych potrzebach: kod (także kod prototypu środowiska, który może przejść do
+`src/environment/`), zbiór przebiegów modeli, który ma być publiczny i cytowany, oraz tekst badania,
 z którego powstanie referat. Licencję wybiera się teraz, bo dziś wszystkie commity ma jeden autor; po wkładzie innych
 każda zmiana wymaga zgody wszystkich.
 
@@ -33,7 +33,7 @@ każda zmiana wymaga zgody wszystkich.
 3. **Tekst badania: CC BY 4.0** (`CC-BY-4.0`) dla całego `paper/`, także `figures/` (`paper/README.md`).
 4. **Wkład** jest na licencji części, której dotyczy (`README.md`, „Licencja”); kod obejmuje też § 5 Apache-2.0, więc
    projekt nie potrzebuje CLA ani DCO.
-5. **Kod środowiska bazowego** wchodzi na tej samej licencji: autor przy imporcie udziela licencji Apache-2.0, a prawa
+5. **Kod prototypu środowiska** wchodzi na tej samej licencji: autor przy imporcie udziela licencji Apache-2.0, a prawa
    zostają przy nim. Przeniesienie praw majątkowych wymagałoby umowy pisemnej (art. 53 ustawy), a bez wyraźnego
    przeniesienia jest licencja (art. 65).
 

@@ -1,7 +1,7 @@
 # 0001 Stos technologiczny modułów
 
-- **Status:** przyjęta, 20.11.2026. Lider przyjął ją roboczo, zanim zespół zaczął kod, a zespół przyjął ją na
-  pierwszym spotkaniu 20.11.2026 ([notatka](../meetings/2026-11-20-pierwsze-spotkanie.md)).
+- **Status:** przyjęta. Lider przyjął ją roboczo, zanim zespół zaczął kod, a zespół przyjął ją na pierwszym
+  spotkaniu ([notatka](../meetings/pierwsze-spotkanie.md)).
 - **Jak ją zmienić:** nowy plik `NNNN-krotki-opis.md`, który w statusie pisze „zastępuje 0001” i podaje powód. Ten plik
   dostaje wtedy status „zastąpiona przez NNNN” i poza tym się nie zmienia. Nowszą wersję tej samej biblioteki
   wprowadza plik blokady, bez nowego zapisu; inna biblioteka, inny język albo inny serwer modeli lokalnych wymaga
@@ -13,9 +13,8 @@ Trzeba było ustalić, w jakim języku powstaje każdy z sześciu modułów z `s
 rozmawiają z modelami i czym uruchamiamy model lokalny, zanim zespół napisze pierwszy kod (wzorce, adaptery,
 analizator).
 
-- **Środowisko bazowe** (generator zadań, piaskownica, pętla tool callingu, zapis przebiegu) powstaje w C# / .NET jako
-  osobny projekt zaliczeniowy lidera i trafia do `src/environment/` po jego oddaniu (do 23.12.2026). Przepisanie go na
-  inny język kosztowałoby czas zespołu.
+- **Środowisko** (generator zadań, piaskownica, pętla tool callingu, zapis przebiegu) ma działający prototyp w C# /
+  .NET (`prototype/`, [0003](0003-prototyp-srodowiska.md)). Przepisanie go na inny język kosztowałoby czas zespołu.
 - **Pętla tool callingu musi być naszym kodem.** Każde wywołanie narzędzia i każda odpowiedź modelu trafia do zapisu
   przebiegu z polami dostawcy (powód zakończenia, tokeny, surowa odpowiedź). Biblioteka, która sama wykonuje narzędzia
   albo tłumaczy odpowiedzi na wspólny format z utratą pól, zafałszowałaby dane badania.
@@ -40,8 +39,8 @@ analizator).
 
 ### Moduły
 
-Wersje to stan rejestrów z 19.11.2026. Przypinają je pliki blokady przy pierwszym kodzie każdego modułu; wtedy
-sprawdza się je ponownie.
+Wersje to najnowsze wydania w rejestrach w chwili zapisu tej decyzji. Przypinają je pliki blokady przy pierwszym kodzie
+każdego modułu; wtedy sprawdza się je ponownie.
 
 | Moduł | Język | Główne biblioteki | Budowanie |
 |---|---|---|---|
@@ -70,7 +69,7 @@ Parquet. Metody statystyczne wybiera plan analizy w `docs/protocol/`, nie ten za
 
 ### Model lokalny
 
-- Ollama (najnowsza wersja 0.40.16 z 09.11.2026), endpoint `/v1/chat/completions`.
+- Ollama 0.40.16 (najnowsze wydanie w chwili zapisu), endpoint `/v1/chat/completions`.
 - Ollama ignoruje tam `tool_choice` i nie ma przełącznika wywołań równoległych: adapter liczy wywołania w odpowiedzi,
   wykonuje pierwsze, a resztę oznacza w zapisie przebiegu.
 - Domyślne okno 4096 tokenów nie da się zmienić przez `/v1`: ustawiamy `OLLAMA_CONTEXT_LENGTH` albo `num_ctx`
@@ -97,7 +96,7 @@ Parquet. Metody statystyczne wybiera plan analizy w `docs/protocol/`, nie ten za
   `src/environment/AlgoTrace.Environment.csproj` (biblioteka), `src/adapters/AlgoTrace.Adapters.csproj` (biblioteka),
   `src/runner/AlgoTrace.Runner.csproj` (aplikacja konsolowa); testy w `tests/dotnet/AlgoTrace.<Moduł>.Tests/`;
   w katalogu głównym `global.json`, `Directory.Build.props` i `Directory.Packages.props`. Projekty środowiska
-  przychodzą z projektu zaliczeniowego i ten układ dostosowuje się do nich przy imporcie.
+  mogą przyjść z prototypu ([0003](0003-prototyp-srodowiska.md)) i ten układ dostosowuje się do nich przy przeniesieniu.
 - **Python:** jeden workspace uv w katalogu głównym (`pyproject.toml` z `[tool.uv.workspace]`, jeden `uv.lock`,
   `.python-version`); członkowie `src/references`, `src/analyzer` i `src/analysis`, każdy z własnym `pyproject.toml`
   i pakietem `algotrace_<moduł>` (unikalne nazwy importu zamiast ogólnych, jak `analysis`); testy
@@ -113,7 +112,7 @@ Język (pytanie 1):
 - **Wszystko w C# / .NET:** brak dojrzałych odpowiedników `statsmodels`, `scipy` i wykresów matplotlib do PDF albo
   PGF, a metody analizy są opisane z narzędziami Pythona.
 - **Wszystko w Pythonie:** SDK dostawców są tu najlepiej opisane, a seria mogłaby użyć gotowego szkieletu Inspect AI,
-  ale środowisko bazowe w C# trzeba by przepisać po 23.12.2026. Zostaje zapasem, gdyby zespół znał tylko Pythona.
+  ale prototyp środowiska w C# trzeba by przepisać. Zostaje zapasem, gdyby zespół znał tylko Pythona.
 - **Decyzja zespołu na pierwszym spotkaniu:** wstrzymuje pierwszy kod; zespół i tak może zmienić ten zapis.
 
 Biblioteki do modeli:
@@ -147,8 +146,8 @@ Serwer modeli lokalnych (pytanie 2):
 - Limit kroków (liczony z kosztu najwolniejszego wzorca), instancja i ziarno przechodzą między wzorcami (Python)
   a środowiskiem (C#) tylko przez konfigurację eksperymentu i zapis przebiegu. Czy analizator importuje pakiet
   wzorców, czy czyta ich przebiegi z plików, rozstrzyga projekt analizatora.
-- Do 23.12.2026 adaptery i analizator testuje się na atrapie środowiska i na fałszywym `IChatClient`, bez płatnych
-  API.
+- Dopóki środowiska nie ma w `src/environment/`, adaptery i analizator testuje się na atrapie środowiska i na fałszywym
+  `IChatClient`, bez płatnych API.
 - `run_start` każdego przebiegu zapisuje wersje SDK i języka oraz skróty plików blokady.
 - README każdego modułu w `src/` mówi, w jakim jest języku i jak go zbudować, uruchomić i przetestować; `.gitignore`
   ma wpisy .NET i Pythona, a pliki blokady i wersji są w repozytorium.
