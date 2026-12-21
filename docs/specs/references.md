@@ -210,8 +210,8 @@ Liczby sprawdzone skryptem. Testy w `tests/python/references/`.
 
 - Wzór sprawdzania: `python -I schemas/check_examples.py` (funkcje `bubble_sort_tokens` itd., `canonical_json` wg RFC 8785).
 - `jsonschema` 4.x: `Draft202012Validator` z `FormatChecker`; schematy odwołują się po `$id`, więc rejestr `referencing` (jak `LibraryValidator` w `check_examples.py`).
-- JSONL: `json.dumps(obj, separators=(",", ":"), ensure_ascii=False)` i `\n`; plik otwierać z `newline="\n"` i `encoding="utf-8"`
- . Kolejność kluczy jak w przykładach.
+- JSONL: `json.dumps(obj, separators=(",", ":"), ensure_ascii=False)` i `\n`; plik otwierać z `newline="\n"` i
+  `encoding="utf-8"`. Kolejność kluczy jak w przykładach.
 - Pułapki: bąbelkowe i przez wstawianie robią tyle zamian, ile inwersji (8 w przykładzie), różni je kolejność; `early_exit` i `standard`
   mogą dać identyczny ślad, więc analizator może mieć `ambiguous`.
 - Hanoi: optimum `2^n - 1` (Romik, https://arxiv.org/abs/math/0310109). SplitMix64: https://doi.org/10.1145/2660193.2660195. Wyszukiwanie interpolacyjne, skokowe, wykładnicze: Wikipedia (Interpolation search, Jump search,
@@ -230,5 +230,6 @@ Liczby sprawdzone skryptem. Testy w `tests/python/references/`.
 7. Rozbieżność skryptu z protokołem: `selection_sort_tokens` w [check_examples.py](../../schemas/check_examples.py) zapisuje `("compare", j, m)`
    z `j > m` bez normalizacji, a protokół ([classification-rules.md](../protocol/classification-rules.md) §3) każe `(min, max)`; na
    `[4, 6, 3, 1, 2]` odległość bąbelkowe-wybór to 13 z normalizacją i 18 bez. Propozycja: normalizacja w `run_pattern`; poprawić skrypt.
-8. Notatka źródłowa lidera a repo (wygrywa repo): szósty algorytm to koktajlowy (notatka dopuszcza też Shella); wyszukiwanie ma 5 wzorców
-    (skokowe i wykładnicze oprócz trzech z README modułu); oś quicksorta ma 4 warianty.
+8. Zakres wzorców wobec [README modułu](../../src/references/README.md): szósty algorytm sortowania to koktajlowy
+   (README dopuszcza też Shella); wyszukiwanie ma 5 wzorców (skokowe i wykładnicze oprócz trzech z README); oś
+   quicksorta ma 4 warianty.

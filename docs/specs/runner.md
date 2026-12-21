@@ -3,7 +3,8 @@
 Aplikacja konsolowa C# / .NET 10 `AlgoTrace.Runner`. Status: kodu jeszcze nie ma. Seria czyta konfigurację z
 `experiments/`, planuje przebiegi, tworzy adapter ([adapters.md](adapters.md)) i wywołuje pętlę środowiska
 ([environment.md](environment.md)), a z zapisów przebiegów buduje wiersze CSV dla analizy ([analysis.md](analysis.md)).
-Do przejęcia środowiska (po 23.12.2026) działa atrapa `RunLoop`. Folder: [src/runner/README.md](../../src/runner/README.md).
+Dopóki `src/environment/` nie ma kodu, środowisko zastępuje atrapa `RunLoop`. Folder:
+[src/runner/README.md](../../src/runner/README.md).
 
 ## 1. Cel
 

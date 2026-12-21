@@ -1,9 +1,10 @@
 # Specyfikacja: środowisko (`src/environment/`)
 
-Biblioteka C# / .NET 10 `AlgoTrace.Environment`. Status: kodu jeszcze nie ma; środowisko bazowe (piaskownica, pętla
-tool callingu, wstrzykiwanie błędów) powstaje jako projekt zaliczeniowy lidera i trafia do `src/environment/` po jego
-oddaniu (po 23.12.2026). Do tego czasu nikt nie pisze kodu w tym folderze, a ta specyfikacja jest celem, do którego
-dostosowuje się przejęty kod, i umową, na której pracują inne programy. Środowisko dostaje przebieg od serii
+Biblioteka C# / .NET 10 `AlgoTrace.Environment`. Status: kodu jeszcze nie ma. Specyfikacja jest umową, na której
+pracują inne programy; interfejsy z sekcji 4 i zapis przebiegu sprawdza wcześniej prototyp (`prototype/`, stanowisko
+testowe kontraktu danych i dostawców według proponowanej decyzji
+[0003](../decisions/0003-prototyp-srodowiska.md)). Zespół ustala, co z prototypu przechodzi do
+`src/environment/`; do tego czasu nikt nie pisze kodu w tym folderze. Środowisko dostaje przebieg od serii
 ([runner.md](runner.md)), rozmawia z modelem przez `IChatClient` z adapterów ([adapters.md](adapters.md)) i zapisuje
 zapis przebiegu czytany przez analizator ([analyzer.md](analyzer.md)). Folder: [src/environment/README.md](../../src/environment/README.md).
 
@@ -44,7 +45,7 @@ Reguły pliku zapisu (kolejność linii, numeracja `turn` i `step`, wywołania p
 
 ## 4. Interfejsy
 
-Propozycja (nazwy typów może zmienić przejęty kod; pola i wartości w zapisie nie mogą się zmienić).
+Propozycja (nazwy typów może zmienić kod; pola i wartości w zapisie nie mogą się zmienić).
 
 ```csharp
 namespace AlgoTrace.Environment;

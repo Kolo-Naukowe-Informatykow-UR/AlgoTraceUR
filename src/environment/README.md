@@ -11,9 +11,11 @@ Specyfikacja (cel, interfejsy, zachowanie, testy akceptacyjne): [docs/specs/envi
   wstrzykiwanie błędów narzędzi;
 - **zapis przebiegu:** każde wywołanie i każda odpowiedź modelu w formacie z `schemas/`.
 
-Środowisko bazowe powstaje najpierw jako osobny, indywidualny projekt zaliczeniowy lidera (do 23.12.2026) i trafia
-tutaj po jego oddaniu. Do tego czasu zespół nie pisze kodu w tym folderze; adaptery i analizator testuje się na
-atrapie zgodnej z kontraktem danych.
+Status: kodu jeszcze nie ma. Interfejsy ze specyfikacji i kontrakt danych sprawdza prototyp w
+[prototype/](../../prototype/README.md), stanowisko testowe według proponowanej decyzji
+[0003](../../docs/decisions/0003-prototyp-srodowiska.md). Zespół ustala, co z prototypu przechodzi
+tutaj; do tego czasu nikt nie pisze kodu w tym folderze, a adaptery i analizator testuje się na atrapie zgodnej
+z kontraktem danych.
 
 ## Język i narzędzia
 
@@ -28,8 +30,7 @@ Decyzja, wersje i odrzucone opcje: [0001 Stos technologiczny modułów](../../do
 
 ## Budowanie i uruchamianie
 
-Plan: polecenia zadziałają, gdy środowisko bazowe trafi do tego folderu (po 23.12.2026). Z katalogu głównego
-repozytorium:
+Plan: polecenia zadziałają, gdy powstanie kod środowiska. Z katalogu głównego repozytorium:
 
 ```
 dotnet build

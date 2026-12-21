@@ -308,9 +308,9 @@ dokumentacji dostawców; nie powtarzamy ich tu. Dla kodu w C#:
 - `ChatResponse` nie niesie nagłówków HTTP: `RecordingHandler` (`DelegatingHandler`) wpinamy w `HttpClient` przekazany
   SDK (OpenAI: `Transport` z `HttpClientPipelineTransport`; Anthropic: `HttpClient`; Google: `HttpClientFactory`
   w opcjach klienta).
-- Ponawianie w SDK (sprawdzone w kodzie 21.12.2026): `OpenAI` domyślnie 3 dodatkowe próby, wyłącza je
-  `RetryPolicy = new ClientRetryPolicy(0)`; `Anthropic` 2, wyłącza je `MaxRetries = 0`; `Google.GenAI` nie ponawia,
-  dopóki nie poda się `HttpRetryOptions`.
+- Ponawianie w SDK (sprawdzone w kodzie wersji z [0004](../decisions/0004-stos-technologiczny-poprawiony.md)): `OpenAI`
+  domyślnie 3 dodatkowe próby, wyłącza je `RetryPolicy = new ClientRetryPolicy(0)`; `Anthropic` 2, wyłącza je
+  `MaxRetries = 0`; `Google.GenAI` nie ponawia, dopóki nie poda się `HttpRetryOptions`.
 - `finish_reason` licz z surowej odpowiedzi (4.4), nie z `ChatResponse.FinishReason` klienta z SDK: klient
   `Google.GenAI` 2.7.0 zamienia `MALFORMED_FUNCTION_CALL` i `UNEXPECTED_TOOL_CALL` na `ToolCalls`, a wartości
   nieznane na `ContentFilter`.
