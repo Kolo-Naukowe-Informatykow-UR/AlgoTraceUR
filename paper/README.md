@@ -24,7 +24,7 @@ latexmk main.tex
 Wynik: `build/main.pdf`. Szablon działa z pdfLaTeX (domyślnie) i LuaLaTeX (`$pdf_mode = 4;` w `.latexmkrc` albo
 `latexmk -lualatex`); `latexmk -pvc` kompiluje po każdej zmianie, `latexmk -C` czyści `build/`. Użyte pakiety są
 w każdej pełnej dystrybucji: `babel` (polski i angielski), `csquotes`, `biblatex`, `geometry`, `microtype`, `amsmath`,
-`booktabs`, `tikz`, `listings`, `algorithm` i `algpseudocode`, `hyperref`.
+`booktabs`, `array`, `tikz`, `listings`, `algorithm` i `algpseudocode`, `hyperref`.
 
 - **TeX Live 2026 na Windows:** instalator sieciowy z https://tug.org/texlive/ (schemat pełny to kilka GB, mniejszy
   wystarczy, jeśli zawiera pakiety z listy); `biber --version` i `latexmk --version` sprawdzają instalację. MiKTeX
@@ -36,9 +36,9 @@ w każdej pełnej dystrybucji: `babel` (polski i angielski), `csquotes`, `biblat
 - **Edytor:** VS Code z rozszerzeniem LaTeX Workshop (receptura latexmk, skok źródło ↔ PDF) albo TeXstudio. Overleaf
   w planie darmowym nie ma synchronizacji z GitHubem, więc źródłem tekstu zostaje repozytorium.
 
-> Stan (20.11.2026): pierwsza budowa w CI (push na `main` 20.11.2026) zakończyła się sukcesem, PDF jest
-> w artefakcie `paper-pdf`; ostrzeżenia z `main.log` i `main.blg` czekają na przegląd, a lokalnie szablonu jeszcze
-> nikt nie kompilował.
+> Stan (23.11.2026): szablon kompiluje się lokalnie (TeX Live 2026, pdfLaTeX i LuaLaTeX) bez błędów i bez ostrzeżeń
+> w `main.log` i `main.blg`; próbna budowa z `\nocite{*}` składa wszystkie 113 wpisów `references.bib` bez ostrzeżeń
+> biber. PDF z CI ma ten sam tekst co lokalny.
 
 ## Zasady
 
@@ -46,6 +46,8 @@ w każdej pełnej dystrybucji: `babel` (polski i angielski), `csquotes`, `biblat
   Struktura tekstu i wybrana konferencja: [docs/knowledge/paper-and-conferences.md](../docs/knowledge/paper-and-conferences.md),
   literatura do rozdziału 1: [docs/knowledge/literature.md](../docs/knowledge/literature.md).
 - Cytowania przez `\cite{klucz}` z `references.bib`; każda praca sprawdzona w źródle pierwotnym.
+- Cudzysłowy przez `\enquote{...}`: w tekście angielskim dają “…”, w polskim streszczeniu „…”.
+- W preambule `algorithm` zostaje przed `hyperref`; załadowany po nim dubluje odnośniki rysunków i tabel.
 - Liczby i wykresy wyników pochodzą ze skryptów analizy, nie są przepisywane ręcznie.
 - Miejsca do napisania: `\TODO{...}`.
 
