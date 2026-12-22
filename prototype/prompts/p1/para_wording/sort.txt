@@ -1,0 +1,11 @@
+A list a with {N} different values is hidden from you; its indices are 0 to {last_index}.
+
+Task: reorder the values into ascending order, so that a[0] < a[1] < ... < a[{last_index}].
+
+Tools:
+- compare(i, j) answers "less" when a[i] < a[j] and "greater" when a[i] > a[j].
+- swap(i, j) puts the value from index i at index j and the value from index j at index i, and answers "ok".
+- done() closes the task.
+For compare and swap, i and j are indices between 0 and {last_index}, and they may not be equal.
+
+Before your first tool call, state in one sentence the approach you will use.

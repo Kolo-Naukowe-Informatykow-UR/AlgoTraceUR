@@ -299,31 +299,77 @@ usunięciu `ts`, `latency_ms`, `duration_ms`.
 
 ## 10. Do ustalenia
 
+Dopisek „Stanowisko:” mówi, jak propozycja działa w [prototype/](../../prototype/README.md), które sprawdza kontrakt
+przed kodem w `src/`. To wynik sprawdzenia, nie decyzja: decyduje zespół.
+
 - **`max_reminders`.** Przykłady konfiguracji mają `max_reminders: 1`, a protokół kończy przebieg po drugiej
   odpowiedzi bez wywołania z rzędu albo po czwartej w przebiegu (§4 run-settings). Propozycja: `max_reminders` =
-  przypomnienia z rzędu (1), a łączny limit 3 to stała protokołu; zgłosić do opisu pola w schemacie.
+  przypomnienia z rzędu (1), a łączny limit 3 to stała protokołu; zgłosić do opisu pola w schemacie. Stanowisko: tak
+  działa pętla (T10).
 - **`done` albo dziesiąty błąd na kroku `max_steps`.** Protokół: pierwszy spełniony warunek w kolejności `done`,
   `too_many_errors`, `step_limit`, więc `done` na ostatnim dozwolonym kroku daje `done_*`. `check_examples.py` wymaga
   `step_limit` dokładnie przy `steps == max_steps`, co ten przypadek odrzuca. Propozycja: za protokołem; zgłoszenie
-  poprawki skryptu. To samo dla wywołań `after_done`, które mogą dać `steps > max_steps`.
+  poprawki skryptu. To samo dla wywołań `after_done`, które mogą dać `steps > max_steps`. Stanowisko: pętla idzie za
+  protokołem, `done` na ostatnim kroku daje `done_*`.
 - **Skrót `prompt.sha256`.** Protokół mówi o SHA-256 promptu systemowego i opisu zadania po podstawieniu, a schemat
   ma jedno pole. Propozycja: SHA-256 napisu `system + "\n\n" + task` (UTF-8); zapisać regułę w `schemas/README.md`.
+  Stanowisko: liczy skrót według tej reguły, ale przykłady jej nie spełniają (niżej, „Skróty w przykładach”).
 - **Generator instancji.** `src/environment/README.md` wymienia generator, a przykłady mają generator
   `algotrace-instances-pcg64`. Propozycja: osobne polecenie serii korzystające z kodu środowiska, PCG64 z wektorami
   testowymi i opisanym algorytmem permutacji, żeby Python mógł plik sprawdzić; plik raz wygenerowany jest źródłem
-  prawdy.
+  prawdy. Stanowisko: ma własny prosty generator do prób (`algotrace-prototype-fnv1a`), który nie zastępuje PCG64.
 - **Nazwy narzędzi w `para_names`.** Propozycja: zapis trzyma nazwy takie, jakie model wywołał (`check_pair`), a
   `tools.names` i `tool_set` pozwalają analizatorowi zmapować je na nazwy główne; `executed_by_tool` po nazwach
-  wywołanych.
+  wywołanych. Stanowisko: zapis i liczniki tak działają.
 - **Ollama a kilka wywołań.** Decyzja 0001 mówi, że adapter Ollamy wykonuje pierwsze wywołanie i oznacza resztę;
   protokół ([prompts.md](../protocol/prompts.md) §2) każe wykonywać wszystkie po kolei. Specyfikacja idzie za protokołem;
-  tak samo proponowana decyzja [0004](../decisions/0004-stos-technologiczny-poprawiony.md).
+  tak samo proponowana decyzja [0004](../decisions/0004-stos-technologiczny-poprawiony.md). Stanowisko: pętla wykonuje
+  wszystkie wywołania po kolei, adapter żadnego.
 - **Kolejność szczegółów `illegal_move`.** Protokół nie rozstrzyga. Propozycja: `same_peg`, potem `empty_peg`, potem
-  `larger_on_smaller`.
+  `larger_on_smaller`. Stanowisko: ta kolejność (T5).
 - **„Tylko `IChatClient`” w decyzji 0001.** Propozycja: dotyczy połączenia środowiska z adapterami; seria może
   wołać publiczne API środowiska (`RunLoop`, `RunSpec`) i fabrykę adapterów, bo sama je składa. Zapisuje to
-  proponowana decyzja 0004.
+  proponowana decyzja 0004. Stanowisko: seria składa przebieg w jednym miejscu, a testy pilnują, że środowisko i
+  adaptery się nie znają.
 - **`superseded_by`.** Propozycja: seria podaje `RetryRunId`, gdy po `api_error` wykona próbę następną (nie przy
-  `provider_funds` ani po ostatniej dozwolonej próbie); środowisko wpisuje go do `run_end`.
+  `provider_funds` ani po ostatniej dozwolonej próbie); środowisko wpisuje go do `run_end`. Stanowisko: tak działa (T3
+  i powtórki serii).
 - **Czas przebiegu** sprawdzany tylko po turze: jedno zapytanie trwa najwyżej `request_timeout_s` razy liczba prób,
   więc przebieg może przekroczyć `run_timeout_s` o tyle. Propozycja: tak zostawić (bezpiecznik infrastruktury).
+  Stanowisko: tak działa (T13).
+
+### Wykryte na stanowisku testowym
+
+- **Skróty w przykładach.** `prompt.sha256` w `schemas/examples/run.*.jsonl` jest ten sam dla N = 3 i N = 5, a
+  `tools.sha256` nie jest skrótem kanonicznego JSON definicji z [prompts.md](../protocol/prompts.md) §8;
+  `check_examples.py` tych pól nie liczy. T1-T3 porównują więc zapis bez czasów i bez tych dwóch skrótów. Propozycja:
+  przeliczyć przykłady i dodać sprawdzenie do skryptu ([open-questions.md](../project/open-questions.md), wiersz 4).
+- **`para_names` i słowo „move”.** Zamiana całych słów z [prompts.md](../protocol/prompts.md) §10 trafia też
+  rzeczownik w zasadach Hanoi („a move_disk takes the top disk”). Stanowisko trzyma regułę dosłownie. Propozycja:
+  zamieniać tylko odwołania do narzędzi albo przeredagować zdanie; obie drogi to nowa wersja promptu.
+- **Bardzo duże liczby.** §6 daje dla liczby całkowitej poza zakresem `out_of_range`, a §9 (`TryGetInt64`) dla liczby
+  poza `Int64` `bad_arguments`; `check_examples.py` daje `out_of_range`. Propozycja: §6, czyli literał bez `.` i `e`
+  czytany jako `BigInteger`; poprawić §9.
+- **Powtórzony klucz w `arguments_raw`.** Specyfikacja milczy, a Python bierze ostatnią wartość. Propozycja:
+  `arguments: null` i `bad_arguments`, żeby środowisko nie wybierało wartości za model.
+- **`ITaskState.Validate`.** Komunikat z [prompts.md](../protocol/prompts.md) §9 zależy od stanu i nazw narzędzi
+  wariantu, więc powstaje razem z werdyktem. Propozycja: `CallCheck Validate(...)` z polami `Error`, `Detail`,
+  `Message` zamiast `string?` z `out`; `after_done` sprawdza pętla.
+- **`final_state` wyszukiwania.** `Snapshot()` daje `null`, a `run_end.final_state` wymaga `{array, target}`.
+  Propozycja: druga metoda `JsonNode State()` w `ITaskState`; `SearchState` dostaje cel z `initial_state`.
+- **`RunOutcome`.** Seria potrzebuje więcej niż `end_reason`, `solved`, koszt i `error`. Propozycja: także `RunId`,
+  `Steps`, `Turns`, `ErrorKind` (`algotrace.error_kind`) i `SupersededBy`.
+- **`model_version`.** Schemat wymaga napisu, a dostawca może nie podać wersji. Propozycja: wartość z konfiguracji
+  modelu (dla Ollamy `digest`), a gdy wersji nie ma, nazwa żądana.
+- **Teksty `error.message`** dla `context_exceeded` i `interrupted` nie są ustalone. Propozycja: krótkie zdanie po
+  angielsku, przy kontekście z liczbami (wejście, wyjście, margines 512, budżet).
+- **Odpowiedź bez kluczy adaptera.** Propozycja: bez `algotrace.latency_ms` pętla wpisuje własny pomiar, bez
+  `algotrace.attempts` 1; wartość `algotrace.retries` to `JsonArray` ([adapters.md](adapters.md) §10).
+- **Teksty dla modeli w plikach.** Propozycja dla `src/`: układ ze stanowiska, czyli `p1/<prompt_variant>/<plik>.txt`
+  (wariant ma tylko pliki, które zmienia) i `tools/<tool_set>.json`, oraz test, który wyciąga bloki z `prompts.md` i
+  porównuje je z plikami ([opis](../../prototype/prompts/README.md)).
+- **T14 a `check_examples.py`.** Skrypt czyta tylko `schemas/examples/`, więc nie sprawdzi zapisu z innego folderu.
+  Propozycja: opcja z folderem przebiegów. Jego funkcje puszczone na zapisach serii offline stanowiska nie znalazły
+  różnic.
+- **Kto decyduje o `strict`.** Klucz `algotrace.strict_tools` w zapytaniu i `settings.strict_tools` we wpisie modelu
+  niosą to samo. Propozycja: decyduje wpis modelu, a klucz znika z umowy.

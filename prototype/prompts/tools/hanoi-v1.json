@@ -1,0 +1,22 @@
+[
+  {
+    "name": "move",
+    "description": "Moves the top disk of peg from_peg onto peg to_peg. Returns \"ok\". A disk may never be put on a smaller disk.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from_peg": {"type": "integer", "description": "The peg to take the top disk from: 0, 1 or 2."},
+        "to_peg": {"type": "integer", "description": "The peg to put the disk on: 0, 1 or 2, different from from_peg."}
+      },
+      "required": ["from_peg", "to_peg"],
+      "additionalProperties": false
+    },
+    "strict": true
+  },
+  {
+    "name": "done",
+    "description": "Ends the task. No tool calls are possible after it.",
+    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+    "strict": true
+  }
+]

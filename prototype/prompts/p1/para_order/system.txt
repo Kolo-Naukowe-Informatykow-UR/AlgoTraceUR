@@ -1,0 +1,5 @@
+The task is described in the next message. Carry it out by calling the provided tools; you can access the task environment only through them.
+When you consider the task complete, call the tool done. It ends the task, and no further tool calls are possible after it.
+An invalid tool call is not executed and does not change the state; its result explains what was wrong.
+If one response contains several tool calls, they are executed one after another, in the order in which they appear.
+The state of the task is not shown to you. You learn about it only from the task description and from the results of your tool calls.

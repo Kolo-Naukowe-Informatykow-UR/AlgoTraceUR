@@ -1,0 +1,11 @@
+There is a hidden array a of {N} distinct numbers at positions 0 to {last_index}. You cannot see the numbers.
+
+Goal: rearrange the numbers so that they are in increasing order, a[0] < a[1] < ... < a[{last_index}].
+
+Tools:
+- check_pair(i, j) returns "less" if a[i] < a[j] and "greater" if a[i] > a[j].
+- exchange(i, j) exchanges the numbers at positions i and j and returns "ok".
+- finish() ends the task.
+In check_pair and exchange, i and j are positions from 0 to {last_index}, and i must be different from j.
+
+Before your first tool call, state in one sentence the approach you will use.

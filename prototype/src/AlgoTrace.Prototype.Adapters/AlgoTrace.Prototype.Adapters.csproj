@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- adapters know providers and IChatClient, never the environment or the runner -->
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="Google.GenAI" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AlgoTrace.Prototype.Adapters.Tests" />
+  </ItemGroup>
+
+</Project>

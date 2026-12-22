@@ -2,34 +2,34 @@
 
 Działający program w C# (.NET), na którym projekt sprawdza kontrakt danych ([schemas/](../schemas/README.md) v2)
 i umowę dostawców modeli ([adapters.md](../docs/specs/adapters.md) §4), zanim programy w `src/` zaczną z nich
-korzystać. Rolę folderu, kierunek zmian i odstępstwa od stosu technologicznego opisuje proponowana decyzja
+korzystać. Rolę folderu i odstępstwa od stosu technologicznego opisuje proponowana decyzja
 [0003](../docs/decisions/0003-prototyp-srodowiska.md).
 
-Model językowy rozwiązuje tu małe zadania algorytmiczne, których danych nie widzi: sięga do nich tylko przez wywołania
-narzędzi. Program zapisuje każde zapytanie i każde wywołanie, mierzy tokeny, wstrzykuje błędy i liczy miary. Model
-skryptowany gra ustalone algorytmy przez tę samą pętlę, więc cały potok działa bez klucza API i bez internetu.
+Model językowy rozwiązuje tu małe zadania algorytmiczne (sortowanie, wieże Hanoi, wyszukiwanie), których danych nie
+widzi: sięga do nich tylko przez wywołania narzędzi. Program prowadzi rozmowę według protokołu, zapisuje każdą turę
+i każde wywołanie, liczy tokeny i koszt, wstrzykuje błędy i wznawia przerwaną serię. Model skryptowany gra ustalone
+algorytmy przez tę samą pętlę, więc cała seria działa bez klucza API i bez internetu.
 
 Przebiegi prototypu **nie są danymi badania** i nie trafiają do `data/`, `experiments/` ani `paper/`. Żaden program
 z `src/` nie importuje tego kodu ani nie czyta jego plików.
 
-## Stan dziś i kierunek
+## Co sprawdza
 
-| Obszar | Dziś | Kierunek (0003) |
-|---|---|---|
-| Zadania z ukrytym stanem | sortowanie, wyszukiwanie, wieże Hanoi; walidacja wywołań i kategorie błędów | stany zadań za interfejsem ze [specyfikacji środowiska](../docs/specs/environment.md) §4 |
-| Pętla tool callingu | pętla z biblioteki (Microsoft Agent Framework) | własna pętla według protokołu |
-| Dostawcy modeli | Gemini i model skryptowany | kolejny dostawca to nowa klasa za wspólnym interfejsem (`IChatClient` z kluczami `algotrace.*`) |
-| Pomiar tokenów | każde zapytanie: tokeny wejścia, wyjścia, rozumowania i z cache, czas, próby | zostaje; do tego koszt przebiegu |
-| Zapis przebiegu, plan, wyniki | własne formaty JSON i CSV | `run-event.v2`, `experiment-config.v2`, `results-row.v2` sprawdzane w testach |
-| Budowa kodu | jeden program, część logiki w klasach statycznych | projekty jak moduły `src/`, zależności od interfejsów |
+| Część kontraktu | Jak sprawdza ją stanowisko |
+|---|---|
+| Schematy v2 | każdy przykład ze `schemas/examples/` przechodzi, każdy z `invalid/` jest odrzucony, a każda zapisana linia i każdy wiersz CSV przechodzą swój schemat |
+| Zachowanie pętli ([environment.md](../docs/specs/environment.md)) | tury z przykładowych przebiegów dają te same linie co `run.*.jsonl` (poza czasami i skrótami tekstów); testy T1-T14 |
+| Umowa dostawców ([adapters.md](../docs/specs/adapters.md)) | trzy adaptery na nagranym HTTP, Ollama i Gemini także pod prawdziwą pętlą |
+| Seria ([runner.md](../docs/specs/runner.md)) | `run_id`, skrót konfiguracji, wznawianie, powtórki, budżet i tabela wyników równa przykładowej bajt w bajt |
+| Teksty dla modeli ([prompts.md](../docs/protocol/prompts.md)) | pliki w [prompts/](prompts/README.md) równe blokom dokumentu |
 
-Dziś prototyp **nie sprawdza jeszcze** schematów v2 ani umowy dostawców: to praca przebudowy. Rozbieżność znaleziona
-na prototypie trafia do sekcji „Do ustalenia” specyfikacji i do
-[open-questions.md](../docs/project/open-questions.md); schemat zmienia się tylko decyzją zespołu.
+Rozbieżności, które przy tym wyszły, są w sekcjach 10 specyfikacji („Wykryte na stanowisku testowym”)
+i w [open-questions.md](../docs/project/open-questions.md). Nową zgłasza się tak samo; schemat zmienia się tylko decyzją
+zespołu.
 
 ## Budowanie i testy
 
-Polecenia uruchamiasz w folderze `prototype/`: tu są rozwiązanie `ToolCallingSandbox.slnx` i `global.json`
+Polecenia uruchamiasz w folderze `prototype/`: tu są rozwiązanie `AlgoTrace.Prototype.slnx` i `global.json`
 z ustawieniem runnera testów (xUnit v3 wymaga Microsoft.Testing.Platform). Polecenia z katalogu głównego repozytorium
 nie obejmują tego folderu.
 
@@ -41,153 +41,133 @@ dotnet test --no-build
 ```
 
 - Wymagania: .NET SDK 10.0.401 albo nowszy (build i testy przechodzą na 11.0.101); projekty mają `net10.0`.
-- Klucz API nie jest potrzebny, a po pierwszym restore także sieć.
-- Ostrzeżenia są błędami w obu projektach.
-- Testy idą przez prawdziwą pętlę agenta na modelu skryptowanym: rodziny zadań, budżet wywołań, limit rund, walidacja,
-  błędy wiązania argumentów, kilka wywołań w jednej odpowiedzi, wstrzykiwane błędy i przekroczenia czasu, ponawianie,
-  limit dzienny, wznawianie, ukrywanie klucza, miary i tabele raportu.
-- Zmiana wersji pakietu: `Directory.Packages.props`, potem `dotnet restore --force-evaluate` i commit obu plików
+- Testy (322: środowisko 126, adaptery 69, seria 127) nie potrzebują klucza API, a po pierwszym restore także sieci.
+- Ostrzeżenia są błędami we wszystkich projektach (`Directory.Build.props`).
+- Zmiana wersji pakietu: `Directory.Packages.props`, potem `dotnet restore --force-evaluate` i commit plików
   `packages.lock.json`.
 
-## Uruchomienie
+## Uruchomienie bez klucza
 
-Folder eksperymentu trzymaj poza repozytorium. Plan `offline` przechodzi cały potok bez klucza: 30 przebiegów, około
-minuty.
+Zapisy trzymaj poza repozytorium (`--out`). Konfiguracja `offline-sort.json` to 12 przebiegów: dwa modele, dwa
+rozmiary sortowania, trzy instancje na rozmiar.
 
 ```
-dotnet run --project src/ToolCallingSandbox -- generate --plan plans/offline.json --out ../../experiments-prototype/offline
-dotnet run --project src/ToolCallingSandbox -- run --experiment ../../experiments-prototype/offline
-dotnet run --project src/ToolCallingSandbox -- report --experiment ../../experiments-prototype/offline
+dotnet run --project src/AlgoTrace.Prototype.Runner -- validate configs/offline-sort.json
+dotnet run --project src/AlgoTrace.Prototype.Runner -- plan configs/offline-sort.json --offline --out ../../algotrace-offline
+dotnet run --project src/AlgoTrace.Prototype.Runner -- run configs/offline-sort.json --yes --offline --out ../../algotrace-offline
+dotnet run --project src/AlgoTrace.Prototype.Runner -- rows configs/offline-sort.json --offline --out ../../algotrace-offline
 ```
 
-| Polecenie | Opcje | Co robi |
-|---|---|---|
-| `generate` | `--plan <plik>` `--out <folder>` | kopiuje plan do `plan.json` i zapisuje instancje zadań w `instances.json`; odmawia, gdy folder ma już przebiegi |
-| `run` | `--experiment <folder>` `[--model <klucz>]` `[--max-runs <n>]` | wykonuje przebiegi planu, które nie mają jeszcze pliku; `--model` wybiera jeden model, `--max-runs` kończy po n nowych przebiegach |
-| `report` | `--experiment <folder>` | czyta pliki przebiegów i zapisuje `runs.csv` oraz tabele w `report/` |
+| Polecenie | Co robi |
+|---|---|
+| `validate <konfiguracja>` | sprawdza konfigurację, instancje i teksty, wypisuje wszystkie błędy naraz; `--check-keys` także obecność kluczy |
+| `plan <konfiguracja>` | przebiegi w kolejności kolejek, każdy ze stanem |
+| `run <konfiguracja>` | wykonuje to, co czeka; gdy model ma cenę, pyta o zgodę (`--yes` pomija pytanie) |
+| `rows <konfiguracja>` | sprawdza zapisy i pisze tabelę wyników od nowa |
+| `generate <plik>` | instancje do prób: `--series pilot\|full`, `--seed`, `--reps`, `--sort 5,8`, `--hanoi 3`, `--search 7`, `--fault-seed`; istniejącego pliku nie nadpisuje |
+
+| Opcja `plan`, `run` i `rows` | Znaczenie |
+|---|---|
+| `--offline` | model skryptowany zamiast modeli z konfiguracji |
+| `--out <folder>` | folder dla `runs_dir` i `results_csv`; bez niej katalog główny repozytorium |
+| `--root <folder>` | folder, względem którego są ścieżki w konfiguracji (domyślnie repozytorium) |
+| `--max-runs <n>` | koniec po n przebiegach; to samo polecenie dokończy resztę |
+| `--order-seed <n>` | ziarno kolejności przebiegów (domyślnie z `series_id`) |
 
 | Kod wyjścia | Znaczenie |
 |---|---|
 | 0 | gotowe |
-| 1 | nieoczekiwany błąd |
-| 2 | złe opcje, niepoprawny plan albo brak klucza API (program podaje tylko nazwę zmiennej) |
-| 3 | wyczerpany dzienny limit zapytań modelu; to samo polecenie wznawia serię po odnowieniu limitu (północ czasu pacyficznego) |
-| 130 | przerwane przez Ctrl+C; bieżący przebieg nie jest zapisany |
+| 1 | błąd konfiguracji albo środowiska (także brak klucza: program podaje tylko nazwę zmiennej) |
+| 2 | budżet nie pozwala zacząć kolejnego przebiegu |
+| 3 | dostawca bez środków, jego kolejka stanęła |
+| 130 | przerwane przez Ctrl+C; przerwany przebieg trafia do `interrupted/` i ruszy od nowa |
 
-### Prawdziwy model
+Seria pisze `<runs_dir>/<run_id>.jsonl` (zdarzenia `run-event.v2`), przy prawdziwym modelu obok
+`<run_id>.raw.jsonl` (zapytania i odpowiedzi HTTP bez nagłówków z kluczem), i tabelę `results_csv`.
 
-Plan `plans/smoke.json` (dwa modele Gemini, 8 przebiegów) woła prawdziwe API: według [AGENTS.md](../AGENTS.md)
-uruchamia go tylko człowiek. Klucz jest wyłącznie w zmiennej środowiskowej, którą model planu nazywa w
-`apiKeyVariable` (w tym planie `GEMINI_API_KEY`). PowerShell pyta o klucz i zapisuje go jako zmienną użytkownika:
+## Prawdziwy model
+
+Konfiguracja [smoke-gemini.json](configs/smoke-gemini.json) (Gemini, 3 przebiegi, po jednym na zadanie) woła
+prawdziwe API: według [AGENTS.md](../AGENTS.md) uruchamia ją **tylko człowiek**. Nie ma w niej ceny ani budżetu, więc
+program nie liczy kosztu i nie zapyta o zgodę; przed użyciem płatnego klucza uzupełnij `price`,
+`limits.max_cost_per_run` i `budget`.
+
+Klucz jest wyłącznie w zmiennej środowiskowej, którą wpis modelu nazywa w `api_key_env`. PowerShell pyta o klucz
+i zapisuje go jako zmienną użytkownika (działa w nowym oknie terminala):
 
 ```powershell
 [Environment]::SetEnvironmentVariable('GEMINI_API_KEY', (Read-Host 'Gemini API key'), 'User')
 ```
 
-Wartości `GEMINI_API_KEY` i wszystkich zmiennych nazwanych w planie są zamieniane na `***` w plikach przebiegów,
-w `stops.log` i w tekstach błędów. Przed dłuższym planem sprawdź limity swojego klucza w Google AI Studio i dopasuj
-`minRequestIntervalMs`.
-
-## Plan i folder eksperymentu
-
-Plan to plik JSON: `name`, `seed`, `models`, `experiments`, `limits`. Wzorem są pliki w [plans/](plans/).
-
-- `models`: `key`, `provider` (`gemini` albo `scripted`), `modelId`, `apiKeyVariable`, `minRequestIntervalMs`,
-  `attemptTimeoutMs`, `maxAttempts`. Model skryptowany może mieć `scenarios`: `invalid-first`, `binding-error`,
-  `unknown-tool`, `multi-call`, `after-final`, `never-finish`, `text-answer`.
-- `experiments`: każda rodzina i rozmiar z `sizes` przy każdej wartości `faultRates`, `repetitions` razy, na każdym
-  modelu.
-- Id przebiegu: `{eksperyment}-{model}-{rodzina}-{rozmiar}-r{powtórzenie}-f{procent błędów}`, np.
-  `e3-scripted-hanoi-4-r01-f20`. Id instancji: `{rodzina}-{rozmiar}-r{powtórzenie}`.
-- Ziarno instancji to 32-bitowy skrót FNV-1a z `"{ziarno planu}:{id instancji}"`, więc ten sam plan daje te same
-  instancje na każdym komputerze.
-
 ```
-plan.json            kopia planu
-instances.json       instancje zadań razem z ukrytym stanem
-runs/<run-id>.json   jeden plik na zakończony przebieg
-stops.log            jedna linia na zatrzymanie przez limit dzienny, czas w UTC
-runs.csv             jeden wiersz na przebieg (report)
-report/              podsumowanie, efektywność, powody końca i błędy: CSV i Markdown (report)
+dotnet run --project src/AlgoTrace.Prototype.Runner -- validate configs/smoke-gemini.json --check-keys
+dotnet run --project src/AlgoTrace.Prototype.Runner -- run configs/smoke-gemini.json --out ../../algotrace-smoke
 ```
 
-Plik przebiegu ma opis przebiegu, powodzenie i powód końca, liczniki wywołań i błędów, tokeny i czasy, liczbę wywołań
-algorytmu odniesienia oraz dwa dzienniki: `requestLog` (każde zapytanie z próbami) i `callLog` (każde wywołanie, które
-zwrócił model, z wynikiem). Powody końca: `finished`, `answered`, `text_answer`, `call_budget`, `round_limit`,
-`consecutive_errors`, `run_timeout`, `provider_error` (poza odsetkiem powodzeń, liczony osobno).
-
-## Zadania i zachowanie pętli
-
-| Rodzina | Rozmiar | Narzędzia | Narzędzie końcowe | Budżet wywołań | Wywołania odniesienia |
-|---|---|---|---|---|---|
-| `sort` | permutacja 1..n | `compare(i, j)`, `swap(i, j)` | `finish()` | 2 x (n(n-1) + 1) | sortowanie przez wstawianie + 1 |
-| `search` | n różnych posortowanych wartości, szukana wartość w poleceniu | `read(index)` | `answer(index)` | 2 x (n + 1) | odczyty wyszukiwania binarnego + 1 |
-| `hanoi` | d krążków na paliku 0, cel: palik 2 | `move(from, to)` | `finish()` | 2 x 2^d | 2^d |
-
-- Wywołanie łamiące regułę zwraca `error: <kategoria>: <opis>` i niczego nie zmienia. Przebieg jest udany, gdy
-  narzędzie końcowe zwróci wynik bez błędu, a ukryty stan jest poprawny.
-- **Ponawianie:** SDK dostawcy wysyła jedną próbę, a prototyp ponawia sam: przekroczenie czasu próby, 429 z limitu
-  minutowego, 500, 502, 503, 504 i błędy sieci, najwyżej `maxAttempts` razy, z rosnącym odstępem. Innych błędów 4xx nie
-  ponawia. Po ostatniej próbie przebieg powtarza się od zera `providerRepeats` razy.
-- **Wstrzykiwane błędy:** przy `faultRates` powyżej 0 każde wywołanie zawodzi z tym prawdopodobieństwem, w połowie
-  przypadków błędem, w połowie zawieszeniem dłuższym niż `callTimeoutMs`. Losowanie zależy tylko od id przebiegu.
-- **Limity przebiegu:** budżet wywołań, `maxConsecutiveErrors`, czas aktywny (`activeRunMinutes`, bez czekania)
-  i ścienny (`wallRunMinutes`).
-- **Wznawianie:** plik przebiegu powstaje jako `.tmp` i dopiero gotowy dostaje właściwą nazwę, więc przerwanie serii
-  gubi najwyżej bieżący przebieg.
+Klucz nie trafia do zapisu, a w pliku surowym jest zasłonięty także wtedy, gdy powtórzy go dostawca. Program odmawia
+mieszania przebiegów modelu skryptowanego i prawdziwego w jednym folderze.
 
 ## Układ kodu
 
-```
-src/ToolCallingSandbox/
-  Tasks/         instancje, środowiska z narzędziami, algorytmy odniesienia, stabilny skrót
-  Models/        opis modelu, wybór dostawcy, pomiar, tempo i ponawianie zapytań, model skryptowany, ukrywanie kluczy
-  Agent/         przebieg, zapis wywołań, wstrzykiwanie błędów, teksty dla modelu, rekordy przebiegu
-  Experiments/   plany, folder eksperymentu, wykonanie i wznawianie serii
-  Reporting/     miary, przedziały Wilsona, tabele
-tests/ToolCallingSandbox.Tests/
-plans/           offline (bez klucza) i smoke (prawdziwe API)
-```
+| Projekt | Zawartość | Zna |
+|---|---|---|
+| `src/AlgoTrace.Prototype.Environment` | `Tasks/` stany zadań i walidacja wywołań, `Texts/` teksty, narzędzia i skróty, `Run/` pętla, harmonogram błędów, zapis JSONL | tylko `IChatClient` |
+| `src/AlgoTrace.Prototype.Adapters` | `ProviderChatClient` wspólna baza (próby, czas, zapis surowy), `Providers/` klasa na dostawcę, `Http/` reguły ponawiania i zapis HTTP, `Scripted/` model skryptowany, `ProviderRegistry` | nie zna środowiska ani serii |
+| `src/AlgoTrace.Prototype.Runner` | `Config/` konfiguracja i schematy, `Plan/` komórki, `run_id`, kolejność i generator, `Series/` przebiegi, powtórki i budżet, `Results/` tabela, `Commands/` polecenia, `Composition.cs` jedyne miejsce składania | oba powyższe |
+| `tests/` | projekt testów na moduł i wspólne `TestSupport` | |
+| `configs/`, `prompts/` | konfiguracje serii z instancjami, teksty dla modeli | |
 
-Odpowiedniki w programach projektu:
+Testy grafu projektów pilnują tych zależności. `WireMock` i `JsonSchema.Net` nie mogą być w jednym grafie (konflikt
+wersji Humanizer), więc nagrane HTTP jest w `Adapters.Tests`, a sprawdzanie schematem w `Runner.Tests`.
 
-| Część prototypu | Program w `src/` |
+## Jak dodać dostawcę
+
+1. **Klasa** w `src/AlgoTrace.Prototype.Adapters/Providers/`, która dziedziczy po `ProviderChatClient`: buduje
+   zapytanie z postaci neutralnej, wysyła jedną próbę i mapuje odpowiedź (surowe argumenty, powód zakończenia, tokeny).
+   Ponawianie, czas, klasyfikacja błędów i zapis surowy są w bazie. Ponawianie w SDK wyłącz jawnie.
+2. **Linia** w `ProviderRegistry.Default`: nazwa z enumu `provider` w
+   [common.v2.schema.json](../schemas/common.v2.schema.json) i konstruktor klasy.
+3. **Testy** na nagranym HTTP w `Adapters.Tests`: co najmniej kilka wywołań w turze, odesłanie rozumowania, tokeny,
+   błąd ponawiany i nieponawiany, klucz nieobecny w zapisach ([adapters.md](../docs/specs/adapters.md) §8).
+4. **Wpis modelu** w konfiguracji serii. Nowy pakiet: `Directory.Packages.props`, pliki blokady i wpis w decyzji
+   [0003](../docs/decisions/0003-prototyp-srodowiska.md).
+
+Środowiska i serii nowy dostawca nie zmienia: tak dołączył Anthropic po Gemini i Ollamie. Zmiana poza klasą była jedna,
+bo SDK Anthropic wymagało nadpisania nagłówka wersji API w `RecordingHandler`, czyli nadal w module adapterów.
+
+## Co z tego bierze zespół
+
+| Część stanowiska | Program w `src/` |
 |---|---|
-| `Tasks/`, `Agent/FaultInjectingFunction.cs` | `environment/` (stany zadań, plan błędu) |
-| `Tasks/ReferenceAlgorithms.cs`, `Models/ScriptedAlgorithms.cs` | `references/` (porównanie liczb kroków) |
-| `Models/MeteringChatClient.cs`, `Models/RetryPolicy.cs` | `adapters/` (`usage`, ponawianie), `runner/` (tempo, koszt) |
-| `Models/ScriptedChatClient.cs` | testy .NET (fałszywy `IChatClient`) |
-| `Experiments/` | `runner/` |
-| `Reporting/` | `analysis/` (punkt odniesienia dla wyników) |
+| `Environment` z testami T1-T14 i `prompts/` | `environment/` |
+| baza adaptera, reguły ponawiania, adaptery i testy na nagranym HTTP | `adapters/` |
+| `run_id`, kolejność, wznawianie, budżet, tabela wyników | `runner/` |
+| model skryptowany i `TestSupport` | testy .NET |
 
-Co z tego przechodzi do `src/`, ustala zespół; przeniesienie to osobny PR z testami akceptacyjnymi specyfikacji
+Co przechodzi do `src/`, ustala zespół; przeniesienie to osobny PR z testami akceptacyjnymi specyfikacji
 (0003, punkt 5).
 
-## Różnice do protokołu i specyfikacji
+## Różnice do specyfikacji
 
-Ta tabela jest listą prac przebudowy.
-
-| Obszar | Prototyp dziś | Protokół, specyfikacja albo stos z [0001](../docs/decisions/0001-stos-technologiczny.md) |
+| Obszar | Stanowisko | Specyfikacja |
 |---|---|---|
-| Pętla | `FunctionInvokingChatClient` przez Microsoft Agent Framework, limit iteracji to budżet wywołań + 1; po limicie dodatkowe zapytanie bez narzędzi, własne teksty błędów, klucz nadmiarowy w argumentach przechodzi | własna pętla nad `IChatClient` bez `UseFunctionInvocation` ([environment.md](../docs/specs/environment.md) §4-5) |
-| Odpowiedź bez wywołania | kończy przebieg (`text_answer`) | przypomnienie, potem `no_tool_call` ([run-settings.md](../docs/protocol/run-settings.md) §4) |
-| Błędy wstrzykiwane | losowane przy każdym wywołaniu, liczone jako błędy z rzędu | harmonogram z planu błędu, poza licznikiem błędów z rzędu ([fault-injection.md](../docs/protocol/fault-injection.md)) |
-| Argumenty w zapisie | słownik zapisany ponownie po odczytaniu przez SDK | `arguments_raw`: napis taki, jaki przysłał dostawca |
-| Teksty i narzędzia | własne (`Agent/Prompts.cs`, narzędzia z tabeli wyżej) | dosłownie z [prompts.md](../docs/protocol/prompts.md) |
-| Dostawcy | Gemini i model skryptowany w środku programu | adaptery w `src/adapters/`; środowisko nie zna dostawców |
-| Ponawianie i tempo | jedna klasa w potoku pętli (`MeteringChatClient`) | ponawianie w adapterze, tempo i koszt w serii |
-| Zapis przebiegu | jeden plik JSON, własny format | JSONL `run-event.v2` |
-| Instancje i konfiguracja | własny generator i plany JSON | `instance.v2`, `experiment-config.v2` |
-| Raporty | CSV i Markdown w C# | analiza w Pythonie (`src/analysis/`) |
+| Dostawcy | Gemini, Anthropic, Ollama, model skryptowany | także OpenAI (Responses) i Chat Completions (Groq, Mistral) |
+| Kolejki | jeden przebieg naraz, bez tempa zapytań | równoległe kolejki dostawców, `provider-limits.json` |
+| Wejście `run` | jedna konfiguracja | kilka konfiguracji w jednym wywołaniu |
+| Generator instancji | prosty, do prób (`algotrace-prototype-fnv1a`) | PCG64 z wektorami testowymi |
+| Miary i raporty | tylko tabela wyników i krótkie podsumowanie w konsoli | analiza w Pythonie (`src/analysis/`) |
 | Układ .NET i SDK | własne rozwiązanie, `global.json` z `rollForward: latestMajor` | `AlgoTrace.slnx` w katalogu głównym, `rollForward: disable` |
+
+Adaptery działały dotąd tylko na nagranych odpowiedziach. Pierwsza próba z prawdziwym API ma potwierdzić zwłaszcza
+liczenie tokenów Gemini i odsyłanie podpisów rozumowania.
 
 ## Pochodzenie i licencja
 
 Kod pochodzi z projektu Tool-Calling Sandbox (commit źródłowy `24b10613ab391dad1324250977702865d79d23a3`), którego
-autorem jest lider projektu. Od źródła różni się konwencjami repozytorium (centralne wersje pakietów, pliki blokady,
-UTF-8 i LF) oraz tym, że nie ma strony pokazowej, wykresów PNG i planów z pomiarami na Gemini, które nie służą
-sprawdzaniu kontraktu ani dostawców.
+autorem jest lider projektu. Od tamtej pory pętla, formaty zapisu, adaptery i seria zostały napisane od nowa według
+specyfikacji; z pierwowzoru zostały pomysł zadań z ukrytym stanem, model skryptowany i reguła ziarna instancji.
 
-Licencja: Apache-2.0, jak całe repozytorium ([LICENSE](../LICENSE)). `Microsoft.Agents.AI` jest na MIT, `Google.GenAI`
-na Apache-2.0, a pozostałe pakiety z plików blokady na MIT, Apache-2.0 albo BSD-3-Clause, czyli zgodnie z decyzją
-[0002](../docs/decisions/0002-licencje.md).
+Licencja: Apache-2.0, jak całe repozytorium ([LICENSE](../LICENSE)). SDK dostawców i `Microsoft.Extensions.AI` są na
+Apache-2.0 albo MIT, binaria `JsonSchema.Net` na umowie OSMF EULA, a pakiety samych testów także na BSD i MS-PL;
+szczegóły w decyzjach [0002](../docs/decisions/0002-licencje.md)
+i [0003](../docs/decisions/0003-prototyp-srodowiska.md).

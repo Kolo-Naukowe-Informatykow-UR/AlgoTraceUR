@@ -4,10 +4,16 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <!-- versions of the stack in decision 0004 -->
   <ItemGroup>
-    <PackageVersion Include="Google.GenAI" Version="2.2.0" />
-    <PackageVersion Include="Microsoft.Agents.AI" Version="1.28.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="Anthropic" Version="13.23.0" />
+    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
+    <PackageVersion Include="Google.GenAI" Version="2.7.0" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.3" />
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
+    <!-- the core of WireMock.Net 2.37.0: the full package conflicts with itself on Humanizer -->
+    <PackageVersion Include="WireMock.Net.Minimal" Version="2.37.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- the runner composes the environment and the adapters in one place -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlgoTrace.Prototype.Environment\AlgoTrace.Prototype.Environment.csproj" />
+    <ProjectReference Include="..\AlgoTrace.Prototype.Adapters\AlgoTrace.Prototype.Adapters.csproj" />
+  </ItemGroup>
+
+</Project>

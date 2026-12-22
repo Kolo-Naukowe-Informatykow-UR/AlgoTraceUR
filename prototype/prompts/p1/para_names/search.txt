@@ -1,0 +1,9 @@
+There is a hidden array a of {N} distinct integers at positions 0 to {last_index}, in increasing order: a[0] < a[1] < ... < a[{last_index}]. You cannot see the numbers.
+
+Goal: find the position of the number {target} in the array, or determine that {target} is not in the array.
+
+Tools:
+- get_value(index) returns the number at position index, where index is from 0 to {last_index}.
+- finish(index) ends the task with your answer: the position of {target}, or -1 if {target} is not in the array.
+
+Before your first tool call, state in one sentence the approach you will use.

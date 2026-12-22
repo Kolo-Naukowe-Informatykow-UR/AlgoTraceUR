@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- the environment knows only IChatClient: no providers, http, keys, configuration, run_id, budget or csv -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <!-- neutral tool definitions of the protocol, known to the environment by tool_set -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\prompts\tools\*.json" LogicalName="tools.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

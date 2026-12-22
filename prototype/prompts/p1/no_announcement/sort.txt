@@ -1,0 +1,9 @@
+There is a hidden array a of {N} distinct numbers at positions 0 to {last_index}. You cannot see the numbers.
+
+Goal: rearrange the numbers so that they are in increasing order, a[0] < a[1] < ... < a[{last_index}].
+
+Tools:
+- compare(i, j) returns "less" if a[i] < a[j] and "greater" if a[i] > a[j].
+- swap(i, j) exchanges the numbers at positions i and j and returns "ok".
+- done() ends the task.
+In compare and swap, i and j are positions from 0 to {last_index}, and i must be different from j.

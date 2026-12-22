@@ -323,31 +323,77 @@ dokumentacji dostawców; nie powtarzamy ich tu. Dla kodu w C#:
 
 ## 10. Do ustalenia
 
+Dopisek „Stanowisko:” mówi, jak propozycja działa w [prototype/](../../prototype/README.md), które sprawdza kontrakt
+przed kodem w `src/`. To wynik sprawdzenia, nie decyzja: decyduje zespół.
+
 - **Ollama: API i wywołania.** Decyzja [0001](../decisions/0001-stos-technologiczny.md) mówi o `/v1/chat/completions` i
   o tym, że adapter wykonuje pierwsze wywołanie, a resztę oznacza; protokół
   ([run-settings.md](../protocol/run-settings.md) §1-2, [prompts.md](../protocol/prompts.md) §2) wymaga `/api/chat` z
   `think: false` i `options`, a wszystkie wywołania tury wykonuje środowisko. Spec idzie za protokołem. Poprawia to
   proponowana decyzja [0004](../decisions/0004-stos-technologiczny-poprawiony.md), która czeka na zespół. Adapter
-  obcina końcówkę `/v1` z `api.base_url`, dopóki ma ją przykład konfiguracji.
+  obcina końcówkę `/v1` z `api.base_url`, dopóki ma ją przykład konfiguracji. Stanowisko: tak działa na nagranych
+  odpowiedziach (T8).
 - **Ollama i za długa historia.** Domyślnie serwer po cichu ucina początek rozmowy
   ([run-settings.md](../protocol/run-settings.md) §5). Według kodu 0.40.25 `/api/chat` z `truncate: false`
   i `shift: false` zwraca wtedy HTTP 400. Propozycja: sprawdzić to na żywo i, jeśli działa, zaproponować zespołowi
   zmianę protokołu; do tego czasu adapter tych pól nie wysyła.
 - **Przykład konfiguracji Ollamy** (`experiment-config.pilot-sort.json`) ma `temperature` 0.8, `top_p` 0.9, `seed` 42
   i `/v1`, a protokół ich nie wysyła (poza `seed` = ziarno instancji). Propozycja: adapter wysyła każde pole
-  niebędące `null`, konfiguracje serii mają tu `null`; przykład poprawia właściciel schematów.
+  niebędące `null`, konfiguracje serii mają tu `null`; przykład poprawia właściciel schematów. Stanowisko: tak działa
+  (T8).
 - **Źródło `seed` Ollamy.** Schemat ma tylko stały `settings.seed`. Propozycja: `AdapterRunContext.Seed` go zastępuje,
-  a `settings_sent` pokazuje wartość faktyczną.
+  a `settings_sent` pokazuje wartość faktyczną. Stanowisko: tak działa (T8).
 - **`model_context_window_exceeded` (Anthropic)** jako odpowiedź 200. Propozycja: `finish_reason` `length`.
+  Stanowisko: tak działa.
 - **Gemini `MALFORMED_FUNCTION_CALL` i pokrewne.** Propozycja: `error` w `model_turn` (surowa wartość w
-  `finish_reason_raw`), traktowane przez środowisko jak turę bez wywołania.
+  `finish_reason_raw`), traktowane przez środowisko jak turę bez wywołania. Stanowisko: tak działa.
 - **`output` Gemini** jako `candidatesTokenCount + thoughtsTokenCount`. Propozycja: tak, po potwierdzeniu na pierwszej
-  prawdziwej odpowiedzi.
+  prawdziwej odpowiedzi. Stanowisko: tak liczy (T10), prawdziwej odpowiedzi jeszcze nie było.
 - **Schemat parametrów Gemini** przez `parametersJsonSchema`. Propozycja: tak; gdy `Google.GenAI` go nie ma, wysłać
-  `parameters` bez `additionalProperties` i zapisać to w `settings_sent`.
+  `parameters` bez `additionalProperties` i zapisać to w `settings_sent`. Stanowisko: `Google.GenAI` 2.7.0 ma
+  `ParametersJsonSchema` i wysyła schemat bez zmian (T6).
 - **Markery błędów kontekstu i środków** opierają się na komunikatach dostawców. Propozycja: jedna tabela w kodzie,
-  uzupełniana po pilotażu; nieznany 400 to `api_error`.
+  uzupełniana po pilotażu; nieznany 400 to `api_error`. Stanowisko: jedna tabela, z poprawką niżej („billing”).
 - **`strict` dla Groq** ([prompts.md](../protocol/prompts.md) §8: "Do weryfikacji"). Propozycja: `strict_tools: false`
   w konfiguracji Groq, dopóki pilotaż nie potwierdzi obsługi.
 - **Odsyłanie `reasoning` OpenAI** przy `store: false` (nazwa `include`, rola `id`). Propozycja: pierwszy test z
   prawdziwym kluczem w pilotażu; do tego czasu atrapy używają odpowiedzi bez rozumowania.
+
+### Wykryte na stanowisku testowym
+
+- **Typ `algotrace.retries`.** Umowa mówi o liście bez typu .NET. Propozycja: `JsonArray` obiektów
+  `{status, error_type, wait_ms}` w kolejności prób, bo obie strony dzielą tylko typy .NET i
+  `Microsoft.Extensions.AI`.
+- **`finish_reason` z `Microsoft.Extensions.AI`.** Biblioteka ma `tool_calls`, a schemat `tool_call`. Propozycja:
+  adapter daje wartości schematu (4.2, punkt 2), a środowisko dla pewności zamienia `tool_calls`, a wartość nieznaną
+  zapisuje jako `other`.
+- **Ponawianie w SDK.** `Google.GenAI` nie ponawia, ale podane `HttpRetryOptions` bez `Attempts` dają 5 prób.
+  Propozycja: każdy adapter ustawia jedną próbę jawnie (`Attempts = 1`, `MaxRetries = 0`) i ma test, który liczy
+  zapytania.
+- **`retryDelay` Gemini.** Odpowiedź 429 podaje czas w ciele (`error.details[].retryDelay`), często bez nagłówka
+  `Retry-After`. Propozycja: czytać oba i brać większy; dopisać do kroku 3 sekcji 5.
+- **Marker „billing”.** Darmowy poziom Gemini pisze o „billing” także w zwykłym 429, więc taki marker dawałby fałszywe
+  `provider_funds`. Propozycja: tylko 402 i jawne komunikaty o środkach.
+- **T10: podpis myśli.** `Google.GenAI` trzyma `thoughtSignature` jako `byte[]` i odrzuca napis, który nie jest
+  base64. Propozycja: w danych testu `dHMtMQ==` zamiast `ts-1`.
+- **`thinkingLevel` wielkimi literami.** SDK wysyła `LOW`, a [run-settings.md](../protocol/run-settings.md) pisze
+  `low`. Propozycja: `settings_sent` niesie to, co poszło.
+- **`functionResponse` Gemini.** Specyfikacja nie mówi, jak zapakować tekst wyniku. Propozycja:
+  `{"result": "<tekst>"}`; identyfikator wywołania wraca tylko wtedy, gdy dał go dostawca.
+- **`provider_options` w Gemini.** Konfiguracja SDK jest typowana, więc dowolny klucz nie ma w niej miejsca.
+  Propozycja: niepuste pole to błąd przy tworzeniu adaptera, dopóki żadna seria go nie potrzebuje.
+- **`anthropic-version`.** SDK `Anthropic` 13.23.0 wysyła własną wartość (`2026-10-21`), a nagłówek z parametrów
+  zapytania dokleja jako drugą. Propozycja: adapter nadpisuje nagłówek wartością `api.api_version` w handlerze HTTP i
+  sprawdza to w T1; zespół wybiera wersję (przykład konfiguracji ma `2023-06-01`).
+- **Nagłówek klucza Anthropic.** SDK 13.23.0 wysyła `Authorization: Bearer`, nie `x-api-key`. Propozycja: T7 sprawdza
+  oba nagłówki; poprawić też [provider-apis.md](../knowledge/provider-apis.md).
+- **Ciało zapytania Anthropic.** Propozycja: adapter buduje je jako JSON i podaje przez
+  `MessageCreateParams.FromRawUnchecked`, więc `settings_sent` powstaje z tego samego obiektu, a bloki `thinking` i
+  `redacted_thinking` wracają bez zmian i w kolejności (T9).
+- **`think` Ollamy poza `mode: none`.** Protokół podaje tylko `false`. Propozycja: poziom wysiłku, gdy jest podany,
+  inaczej `true`.
+- **Model skryptowany.** `run --offline` stanowiska podmienia adapter, a `provider` i `model_key` zostają z
+  konfiguracji, bo schemat nie ma wartości dla modelu bez dostawcy; `settings_sent` jest wtedy puste, a `raw_ref` to
+  `null`. Oznaczenie takich przebiegów: [open-questions.md](../project/open-questions.md), wiersz 14.
+- **`WireMock.Net` 2.37.0 nie przechodzi `restore`** z ostrzeżeniami jako błędami i nie łączy się z `JsonSchema.Net` w
+  jednym projekcie: [open-questions.md](../project/open-questions.md), wiersz 12.

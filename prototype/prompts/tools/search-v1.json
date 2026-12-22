@@ -1,0 +1,28 @@
+[
+  {
+    "name": "read",
+    "description": "Returns the number at position index of the hidden array.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "index": {"type": "integer", "description": "A position from 0 to N-1, where N is the array size given in the task."}
+      },
+      "required": ["index"],
+      "additionalProperties": false
+    },
+    "strict": true
+  },
+  {
+    "name": "done",
+    "description": "Ends the task with your answer. No tool calls are possible after it.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "index": {"type": "integer", "description": "The position of the number you were asked to find, or -1 if it is not in the array."}
+      },
+      "required": ["index"],
+      "additionalProperties": false
+    },
+    "strict": true
+  }
+]

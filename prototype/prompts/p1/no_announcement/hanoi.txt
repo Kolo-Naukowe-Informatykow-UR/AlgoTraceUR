@@ -1,0 +1,11 @@
+There are three pegs, numbered 0, 1 and 2, and {n} disks of different sizes, numbered from 1 (the smallest) to {n} (the largest).
+At the start, all disks are on peg 0, with the largest at the bottom and the smallest at the top. Pegs 1 and 2 are empty.
+
+Goal: get all disks onto peg 2, again with the largest at the bottom and the smallest at the top.
+
+Rules: a move takes the top disk of one peg and puts it on top of another peg. A disk may never be put on a smaller disk.
+
+Tools:
+- move(from_peg, to_peg) moves the top disk of peg from_peg onto peg to_peg and returns "ok".
+- done() ends the task.
+In move, from_peg and to_peg are 0, 1 or 2, and they must be different.

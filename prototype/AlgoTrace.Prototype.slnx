@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AlgoTrace.Prototype.Adapters/AlgoTrace.Prototype.Adapters.csproj" />
+    <Project Path="src/AlgoTrace.Prototype.Environment/AlgoTrace.Prototype.Environment.csproj" />
+    <Project Path="src/AlgoTrace.Prototype.Runner/AlgoTrace.Prototype.Runner.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AlgoTrace.Prototype.Adapters.Tests/AlgoTrace.Prototype.Adapters.Tests.csproj" />
+    <Project Path="tests/AlgoTrace.Prototype.Environment.Tests/AlgoTrace.Prototype.Environment.Tests.csproj" />
+    <Project Path="tests/AlgoTrace.Prototype.Runner.Tests/AlgoTrace.Prototype.Runner.Tests.csproj" />
+    <Project Path="tests/AlgoTrace.Prototype.TestSupport/AlgoTrace.Prototype.TestSupport.csproj" />
+  </Folder>
+</Solution>

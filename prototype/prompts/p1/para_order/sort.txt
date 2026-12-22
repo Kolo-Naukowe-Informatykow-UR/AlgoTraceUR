@@ -1,0 +1,11 @@
+Goal: rearrange the numbers of a hidden array a so that they are in increasing order, a[0] < a[1] < ... < a[{last_index}].
+
+The array has {N} distinct numbers at positions 0 to {last_index}. You cannot see the numbers.
+
+Tools:
+- done() ends the task.
+- swap(i, j) exchanges the numbers at positions i and j and returns "ok".
+- compare(i, j) returns "less" if a[i] < a[j] and "greater" if a[i] > a[j].
+In compare and swap, i and j are positions from 0 to {last_index}, and i must be different from j.
+
+Before your first tool call, state in one sentence the approach you will use.

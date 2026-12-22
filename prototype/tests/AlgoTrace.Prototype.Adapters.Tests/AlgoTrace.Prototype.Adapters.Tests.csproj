@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- no test support here: wiremock (humanizer 2 through handlebars) and JsonSchema.Net (humanizer 3) do not mix in one graph -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WireMock.Net.Minimal" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AlgoTrace.Prototype.Adapters\AlgoTrace.Prototype.Adapters.csproj" />
+  </ItemGroup>
+
+</Project>

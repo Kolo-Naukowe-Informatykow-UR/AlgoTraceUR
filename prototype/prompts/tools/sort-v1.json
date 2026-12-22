@@ -1,0 +1,36 @@
+[
+  {
+    "name": "compare",
+    "description": "Compares the numbers at positions i and j of the hidden array. Returns \"less\" if a[i] < a[j] and \"greater\" if a[i] > a[j].",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "i": {"type": "integer", "description": "A position from 0 to N-1, where N is the array size given in the task."},
+        "j": {"type": "integer", "description": "A position from 0 to N-1, different from i."}
+      },
+      "required": ["i", "j"],
+      "additionalProperties": false
+    },
+    "strict": true
+  },
+  {
+    "name": "swap",
+    "description": "Exchanges the numbers at positions i and j of the hidden array. Returns \"ok\".",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "i": {"type": "integer", "description": "A position from 0 to N-1, where N is the array size given in the task."},
+        "j": {"type": "integer", "description": "A position from 0 to N-1, different from i."}
+      },
+      "required": ["i", "j"],
+      "additionalProperties": false
+    },
+    "strict": true
+  },
+  {
+    "name": "done",
+    "description": "Ends the task. No tool calls are possible after it.",
+    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+    "strict": true
+  }
+]

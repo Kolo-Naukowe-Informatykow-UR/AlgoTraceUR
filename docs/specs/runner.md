@@ -261,28 +261,60 @@ pustymi plikami w `experiments/prompts/p1/`. Wartości policzone przez `config_s
 
 ## 10. Do ustalenia
 
+Dopisek „Stanowisko:” mówi, jak propozycja działa w [prototype/](../../prototype/README.md), które sprawdza kontrakt
+przed kodem w `src/`. To wynik sprawdzenia, nie decyzja: decyduje zespół.
+
 - **`order_seed`** nie ma pola w schemacie (`additionalProperties: false`), a [design.md](../protocol/design.md) §4
   mówi o ziarnie „z konfiguracji”. Propozycja: `--order-seed`, a bez niego ziarno z `series_id` (T5); zgłosić pole
-  opcjonalne w wersji 2.x.
+  opcjonalne w wersji 2.x. Stanowisko: tak działa.
 - **Miejsce konfiguracji.** [experiments/README.md](../../experiments/README.md) mówi o podfolderach `pilot/` i
   `study/`, a [schemas/README.md](../../schemas/README.md) o `experiments/<series_id>.json`. Propozycja: płasko, nazwa
-  pliku = `series_id`; seria przyjmuje każdą ścieżkę.
+  pliku = `series_id`; seria przyjmuje każdą ścieżkę. Stanowisko: przyjmuje każdą ścieżkę.
 - **Tempo i równoległość** nie mają pól w konfiguracji. Propozycja: `experiments/provider-limits.json` (domyślnie 1
-  przebieg naraz, bez RPM; wartości z `docs/knowledge/provider-apis.md` przed pilotażem).
+  przebieg naraz, bez RPM; wartości z `docs/knowledge/provider-apis.md` przed pilotażem). Stanowisko: jeden przebieg
+  naraz, bez tempa zapytań.
 - **Górny koszt przebiegu:** [design.md](../protocol/design.md) §5 ma tabelę na (model, zadanie, rozmiar), konfiguracja
-  jedno `limits.max_cost_per_run`. Propozycja: ta jedna wartość, wymagana przy `budget` niepustym.
+  jedno `limits.max_cost_per_run`. Propozycja: ta jedna wartość, wymagana przy `budget` niepustym. Stanowisko: tak
+  działa (T9).
 - **`limits.max_output_tokens_per_turn`** jest jedno na serię, a modele mają 2048 i 8192; `run_start.limits` kopiuje
-  konfigurację. Propozycja: ostrzeżenie przy różnicy; rozstrzyga protokół.
+  konfigurację. Propozycja: ostrzeżenie przy różnicy; rozstrzyga protokół. Stanowisko: `validate` ostrzega, bo zapis
+  podaje wtedy inny limit niż wysłany.
 - **`superseded_by` po `daily_limit` na ostatniej próbie:** `RetryRunId` jest `null` po wyczerpaniu
   `max_run_retries`, a `daily_limit` nie zużywa ponowienia, więc kolejnej próby nie da się wskazać z góry.
-  Propozycja: dodatkowe pole `RunSpec` (`RetryRunIdAfterDailyLimit`) w [environment.md](environment.md).
+  Propozycja: dodatkowe pole `RunSpec` (`RetryRunIdAfterDailyLimit`) w [environment.md](environment.md). Stanowisko:
+  nie ma tego pola, więc komórka zamyka się, gdy limit dzienny trafi w ostatnią dozwoloną próbę.
 - **`provider_funds`** nie jest w `RunOutcome` ani w `run_end.error`. Propozycja: seria czyta `algotrace.error_kind` w
-  `PacedChatClient`; po wznowieniu taka komórka jest zamknięta, ręczna powtórka przez przeniesienie pliku.
+  `PacedChatClient`; po wznowieniu taka komórka jest zamknięta, ręczna powtórka przez przeniesienie pliku. Stanowisko:
+  rodzaj błędu niesie `RunOutcome.ErrorKind`, więc `PacedChatClient` jest potrzebny tylko do tempa; komórkę otwiera na
+  nowo dopiero ręczne przeniesienie pliku.
 - **Pauza po `daily_limit`** do 00:00 UTC to założenie (dostawcy odnawiają limity o różnych porach). Propozycja: po
-  pauzie próba, kolejna odmowa wydłuża pauzę o godzinę.
+  pauzie próba, kolejna odmowa wydłuża pauzę o godzinę. Stanowisko: pauza do 00:00 UTC, bez wydłużania o godzinę.
 - **Końcowy LF plików tekstów:** [prompts.md](../protocol/prompts.md) §1 wyklucza końcowy znak nowego wiersza.
-  Propozycja: seria odcina jeden LF (albo robi to środowisko).
+  Propozycja: seria odcina jeden LF (albo robi to środowisko). Stanowisko: robi to środowisko.
 - **Typy:** `ICostGuard` nie zna przebiegu; `LocalServerInfo` bez pól (propozycja: jak
   `software.local_server` plus `digest`); `lock_sha256` = SHA-256 złączonych bajtów `global.json`,
-  `Directory.Packages.props`, `packages.lock.json`.
+  `Directory.Packages.props`, `packages.lock.json`. Stanowisko: `LocalServerInfo` i `lock_sha256` według propozycji.
 - **Wiele konfiguracji w kolejce:** osobny `BudgetGuard` na `series_id`.
+
+### Wykryte na stanowisku testowym
+
+- **T3 i T12 (a) a krok 1 (d).** Każdy wpis `sizes` ma mieć instancję, a `experiment-config.pilot-sort.json` ma `n` 10
+  i 20 bez instancji w przykładzie, więc walidacja go odrzuca. Propozycja: reguła zostaje, dane testów przycięte do
+  `n` 5.
+- **Nazwa pliku a przykłady.** Krok 1 (c) wymaga nazwy równej `series_id`, a przykłady nazywają się
+  `experiment-config.<nazwa>.json`. Propozycja: testy T3, T4 i T12 kopiują je pod nazwę `<series_id>.json`.
+- **T12 (b).** Schemat pozwala na `checks` tylko razem z `generator` i `seed`; bez nich wiersz odpada na schemacie.
+  Propozycja: dopisać oba pola do danych testu.
+- **Ścieżki w konfiguracji.** Specyfikacja nie mówi, względem czego są `instances_file`, `prompt.*_file`, `runs_dir` i
+  `results_csv`. Propozycja: względem katalogu głównego repozytorium.
+- **Czego schemat instancji nie pilnuje.** Propozycja do kroku 1 (d): `instance_id` bez powtórzeń, długość tablicy i
+  liczba krążków równe `n`, wariant promptu z tekstami dla każdego zadania serii (`para_order` i `para_wording` mają
+  je tylko dla sortowania).
+- **Budżet i modele bez ceny.** Rezerwacja `max_cost_per_run` także dla modelu lokalnego zatrzymałaby darmowe
+  przebiegi przy małym budżecie. Propozycja: rezerwować tylko przy niepustej cenie.
+- **Dostawca bez adaptera.** Schemat ma siedmiu dostawców, a adaptery powstają po kolei. Propozycja: `validate`
+  ostrzega, `run` kończy kodem 1 przed pierwszym przebiegiem.
+- **`model_version`.** Propozycja: wartość z wpisu modelu, a przy pustej nazwa żądana
+  ([environment.md](environment.md) §10).
+- **Komunikaty walidacji.** Płaska lista błędów `JsonSchema.Net` podaje też warunki `if` i nietrafione gałęzie
+  `oneOf`. Propozycja: czytać wynik hierarchiczny i pokazać najbliższą gałąź, jak `check_examples.py`.
